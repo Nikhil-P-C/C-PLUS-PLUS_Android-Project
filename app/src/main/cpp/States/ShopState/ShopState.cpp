@@ -41,7 +41,7 @@ ShopState::ShopState(SDL_Renderer* renderer, GameState* gameState)
     this->Name = "ShopState";
     LOGI("Shop construct:%p", this);
 
-    m_title.set(renderer, m_font, "MERCHANT", TITLE_FONT);
+    m_title.set(renderer, m_font, "YOVE YOVELA", TITLE_FONT);
     m_subtitle.set(renderer, m_font, "Upgrades are paid in fruit. Magic comes only from hitting enemies.", EFFECT_FONT);
     m_leaveLabel.set(renderer, m_font, "LEAVE", ENTRY_FONT);
     m_hint.set(renderer, m_font, "ENTER / tap again: buy        ESC / back: leave", HINT_FONT);

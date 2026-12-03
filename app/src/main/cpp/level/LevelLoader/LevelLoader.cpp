@@ -359,7 +359,7 @@ void LevelLoader::parseMerchant(std::istringstream& ss) {
     ss >> w >> h;                         // optional
     if(ss.fail()){ w = 64.f; h = 208.f; }
     std::vector<std::string> noLines;
-    m_interactables.emplace_back(x, y, w, h, std::string("MERCHANT"), noLines);
+    m_interactables.emplace_back(x, y, w, h, std::string("YOVE YOVELA"), noLines);
     m_interactables.back().isMerchant = true;
 }
 

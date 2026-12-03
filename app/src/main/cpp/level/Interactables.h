@@ -123,6 +123,7 @@ private:
     int   m_active = -1;                           // index into m_interactables, -1 = no dialog
     int   m_page = 0;
     float m_shown = 0.0f;                          // bytes of the current page revealed so far
+    float m_playerCx = 0.0f;                       // the player's centre x (the merchant turns to face him)
     float m_time = 0.0f;                           // drives the bobbing, orbiting and blinking
     float m_open = 0.0f;                           // bubble reveal 0..1
     float m_boxH = 150.0f;                         // bubble height, eased toward what the page needs

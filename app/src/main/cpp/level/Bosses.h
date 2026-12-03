@@ -106,7 +106,7 @@ enum class BossType {
     PLAINS_ANKYLOSAUR,       // mini  - slow armoured: club / stomp / jump by where the player is
     PLAINS_SENTINEL_PARA,    // main  - fast parasaur: slashes, dash, beam, teleport pounce; PARRYABLE
     // Woods
-    WOODS_THORN_MATRIARCH,   // mini  - rooted carnivorous plant: eruptions, spore clouds, vine lash
+    WOODS_GUARDIAN,          // mini  - the Guardian (was the Thorn Matriarch): horned beast, thorn eruptions, spore clouds, vine lash
     WOODS_TREEHORN_ELDER,    // main  - overgrown horned beast: charge, root eruptions, log rolls, seeds
     // Mountain
     MOUNTAIN_CAT_QUEEN,      // mini  - sword claws, high pounce, reactive dodge-dash, bite

@@ -510,7 +510,6 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::FX_THRUST_1,       "Attacks/hit_thrust_1.png");
     loadTexture(TextureType::FX_THRUST_2,       "Attacks/hit_thrust_2.png");
 
-    // spider child (sliced from spider_child.png: 48x48 frames - idle 0-4, walk 5-12, bite 13-18, shoot 19-21)
     loadTexture(TextureType::ENEMY_SPIDER_CHILD_IDLE,   "Enemy/spider_child/spider_child_idle.png");
     loadTexture(TextureType::ENEMY_SPIDER_CHILD_PATROL, "Enemy/spider_child/spider_child_walk.png");
     loadTexture(TextureType::ENEMY_SPIDER_CHILD_SEEK,   "Enemy/spider_child/spider_child_walk.png");
@@ -521,15 +520,13 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::ENEMY_SINNERS_CHILD_SEEK,"Enemy/sinner_child/sinner_child_seek.png");
     loadTexture(TextureType::ENEMY_SINNERS_CHILD_DEAD,"Enemy/sinner_child/sinner_child_death.png");
 
-    // --- enemy sheets (every file is ONE horizontal strip of equal frames, see getEnemyFrameInfo in Enemies.cpp) ---
-    // moss bat: 64x64
+    // enemy sheets
     loadTexture(TextureType::ENEMY_MOSS_BAT_PATROL, "Enemy/moss_bat/moss_bat_patrol.png");
     loadTexture(TextureType::ENEMY_MOSS_BAT_SEEK,   "Enemy/moss_bat/moss_bat_seek.png");
     loadTexture(TextureType::ENEMY_MOSS_BAT_ATTACK1,"Enemy/moss_bat/moss_bat_attack1.png");
     loadTexture(TextureType::ENEMY_MOSS_BAT_ATTACK2,"Enemy/moss_bat/moss_bat_attack2.png");
     loadTexture(TextureType::ENEMY_MOSS_BAT_HIT,    "Enemy/moss_bat/moss_bat_hit.png");
     loadTexture(TextureType::ENEMY_MOSS_BAT_DEAD,   "Enemy/moss_bat/moss_bat_death.png");
-    // giant bat: 64x64. spawn = the roar/glow frames of its death sheet (no dedicated summon art was supplied)
     loadTexture(TextureType::ENEMY_GIANT_BATS_IDLE,      "Enemy/giant_bat/giant_bat_idle.png");
     loadTexture(TextureType::ENEMY_GIANT_BATS_PATROL,    "Enemy/giant_bat/giant_bat_fly.png");
     loadTexture(TextureType::ENEMY_GIANT_BATS_SEEK,      "Enemy/giant_bat/giant_bat_fly.png");
@@ -539,7 +536,6 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::ENEMY_GIANT_BATS_SMASH_END, "Enemy/giant_bat/giant_bat_smash_end.png");
     loadTexture(TextureType::ENEMY_GIANT_BATS_HIT,       "Enemy/giant_bat/giant_bat_hit.png");
     loadTexture(TextureType::ENEMY_GIANT_BATS_DEAD,      "Enemy/giant_bat/giant_bat_death.png");
-    // cave rat: 64x64 (dash = the leap sheet, bite = the rear-up-and-snap sheet)
     loadTexture(TextureType::ENEMY_CAVE_RAT_IDLE,   "Enemy/cave_rat/cave_rat_idle.png");
     loadTexture(TextureType::ENEMY_CAVE_RAT_PATROL, "Enemy/cave_rat/cave_rat_run.png");
     loadTexture(TextureType::ENEMY_CAVE_RAT_SEEK,   "Enemy/cave_rat/cave_rat_run.png");
@@ -547,7 +543,6 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::ENEMY_CAVE_RAT_ATTACK2,"Enemy/cave_rat/cave_rat_bite.png");
     loadTexture(TextureType::ENEMY_CAVE_RAT_HIT,    "Enemy/cave_rat/cave_rat_hit.png");
     loadTexture(TextureType::ENEMY_CAVE_RAT_DEAD,   "Enemy/cave_rat/cave_rat_death.png");
-    // cats: 48x32. They only came with one attack sheet (a leaping bite), so ATTACK1 is shared by both of their attacks
     loadTexture(TextureType::ENEMY_PREDATOR_CAT_IDLE,   "Enemy/predator_cat/predator_cat_idle.png");
     loadTexture(TextureType::ENEMY_PREDATOR_CAT_PATROL, "Enemy/predator_cat/predator_cat_walk.png");
     loadTexture(TextureType::ENEMY_PREDATOR_CAT_SEEK,   "Enemy/predator_cat/predator_cat_walk.png");
@@ -561,12 +556,16 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::ENEMY_MOUNTAIN_CAT_HIT,    "Enemy/mountain_cat/mountain_cat_hit.png");
     loadTexture(TextureType::ENEMY_MOUNTAIN_CAT_DEAD,   "Enemy/mountain_cat/mountain_cat_death.png");
 
-    // --- boss sheets: one horizontal strip per animation. Giant Rat 70x70 frames, Merchant 69x44 frames (all sheets share the same origin) ---
     loadTexture(TextureType::BOSS_GIANT_RAT_IDLE, "Boss/giant_rat/giant_rat_idle.png");
     loadTexture(TextureType::BOSS_GIANT_RAT_RUN,  "Boss/giant_rat/giant_rat_run.png");
     loadTexture(TextureType::BOSS_GIANT_RAT_BITE, "Boss/giant_rat/giant_rat_bite.png");
     loadTexture(TextureType::BOSS_GIANT_RAT_HURT, "Boss/giant_rat/giant_rat_hurt.png");
     loadTexture(TextureType::BOSS_GIANT_RAT_DEAD, "Boss/giant_rat/giant_rat_death.png");
+
+    loadTexture(TextureType::BOSS_GUARDIAN_IDLE,   "Boss/guardian/guardian_idle.png");
+    loadTexture(TextureType::BOSS_GUARDIAN_MOVE,   "Boss/guardian/guardian_move.png");
+    loadTexture(TextureType::BOSS_GUARDIAN_ATTACK, "Boss/guardian/guardian_attack.png");
+    loadTexture(TextureType::BOSS_GUARDIAN_DEAD,   "Boss/guardian/guardian_death.png");
     loadTexture(TextureType::BOSS_MERCHANT_IDLE,        "Boss/merchant/merchant_idle.png");
     loadTexture(TextureType::BOSS_MERCHANT_RUN,         "Boss/merchant/merchant_run.png");
     loadTexture(TextureType::BOSS_MERCHANT_ATTACK,      "Boss/merchant/merchant_attack.png");
@@ -578,6 +577,20 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::BOSS_MERCHANT_FALL,        "Boss/merchant/merchant_fall.png");
     loadTexture(TextureType::BOSS_MERCHANT_HURT,        "Boss/merchant/merchant_hurt.png");
     loadTexture(TextureType::BOSS_MERCHANT_DEAD,        "Boss/merchant/merchant_death.png");
+    loadTexture(TextureType::BOSS_BROTHER_IDLE, "Boss/brother/brother_idle.png");
+    loadTexture(TextureType::BOSS_BROTHER_WALK, "Boss/brother/brother_walk.png");
+    loadTexture(TextureType::BOSS_BROTHER_RUN, "Boss/brother/brother_run.png");
+    loadTexture(TextureType::BOSS_BROTHER_ROAR, "Boss/brother/brother_roar.png");
+    loadTexture(TextureType::BOSS_BROTHER_BITE, "Boss/brother/brother_bite.png");
+    loadTexture(TextureType::BOSS_BROTHER_CROUCH, "Boss/brother/brother_crouch.png");
+    loadTexture(TextureType::BOSS_BROTHER_JUMP, "Boss/brother/brother_jump.png");
+    loadTexture(TextureType::BOSS_BROTHER_FALL, "Boss/brother/brother_fall.png");
+    loadTexture(TextureType::BOSS_BROTHER_POUNCE, "Boss/brother/brother_pounce.png");
+    loadTexture(TextureType::BOSS_BROTHER_LAND, "Boss/brother/brother_land.png");
+    loadTexture(TextureType::BOSS_BROTHER_CURL, "Boss/brother/brother_curl.png");
+    loadTexture(TextureType::BOSS_BROTHER_HURT, "Boss/brother/brother_hurt.png");
+    loadTexture(TextureType::BOSS_BROTHER_DEAD, "Boss/brother/brother_death.png");
+
 
     loadSound(SoundType::SFX_FOOTSTEPS,"Sound/footstep/concrete_step.wav");
     loadSound(SoundType::SFX_JUMP, "Sound/Jump/Jump.wav");

@@ -73,9 +73,29 @@ namespace {
 }
 
 void InteractableBuilder::drawMerchant(SDL_Renderer* renderer, const Interactable& it, const SDL_FRect& body, bool near) const{
-    (void)it;
     if(!m_painter) return;
     const MenuTheme& th = MenuTheme::get();
+
+    // Yove Yovela: the idle sprite of the swordswoman (the same sheet as the hidden boss), turned toward the player. The flat-shape
+    // trader below is only the fallback when the sheet is missing.
+    if(SDL_Texture* tex = Engine::Get().getAssetManager().getTexture(TextureType::BOSS_MERCHANT_IDLE)){
+        constexpr float FW = 69.0f, FH = 44.0f, SCALE_M = 4.0f, BODY_CX = 27.0f;     // frame size, pixel scale, body centre x in the frame
+        constexpr int FRAMES = 6;
+        const float cx = body.x + body.w * 0.5f;
+        const float feet = body.y + body.h - 64.0f;                                  // the floor (I-line boxes reach 64 px into it)
+        const bool faceLeft = m_playerCx < it.x + it.w * 0.5f;                       // the art faces right
+        m_painter->shade(cx, feet + 2.0f, 110.0f, 20.0f, 0.55f);
+        SDL_FRect src{ FW * (float)((int)(m_time / 0.11f) % FRAMES), 0.0f, FW, FH };
+        SDL_FRect dst{ cx - (faceLeft ? (FW - BODY_CX) : BODY_CX) * SCALE_M, feet - (FH - 1.0f) * SCALE_M, FW * SCALE_M, FH * SCALE_M };
+        SDL_RenderTextureRotated(renderer, tex, &src, &dst, 0.0, nullptr, faceLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+        if(near){                                                                    // a soft glow while you are close: he can be talked to
+            const float bob = std::sin(m_time * 3.2f) * 4.0f;
+            m_painter->glow(cx, feet - 168.0f + bob, 54.0f, 54.0f, th.accent(), 0.40f);
+        }
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        return;
+    }
+    (void)it;
     const float cx = body.x + body.w * 0.5f;
     const float feet = body.y + body.h - 64.0f;                 // the floor (I-line boxes reach 64 px into it)
     const float breathe = std::sin(m_time * 2.1f) * 2.0f;
@@ -134,14 +154,14 @@ void InteractableBuilder::drawMerchant(SDL_Renderer* renderer, const Interactabl
 
 InteractableBuilder::~InteractableBuilder() = default;   // labels free their textures themselves
 
-// The merchant's body (see drawMerchant): centred on the trigger area, 128 px tall, standing 64 px above its bottom edge.
+// The merchant's body (see drawMerchant): centred on the trigger area, ~132 px tall, standing 64 px above its bottom edge.
 InteractableBuilder::MerchantHit InteractableBuilder::hitMerchant(const SDL_FRect& melee, bool meleeActive, int attackId, SDL_FRect& outBody){
     if(!meleeActive) return MerchantHit::NONE;
     for(int i = 0; i < (int)m_interactables.size(); ++i){
         Interactable& it = m_interactables[i];
         if(!it.isMerchant || it.lastHitAttackId == attackId) continue;
         const float cx = it.x + it.w * 0.5f, feet = it.y + it.h - 64.0f;
-        const SDL_FRect hurt{cx - 45.0f, feet - 128.0f, 90.0f, 128.0f};
+        const SDL_FRect hurt{cx - 40.0f, feet - 132.0f, 80.0f, 132.0f};         // the sprite's body: ~18x33 px at scale 4
         if(!overlaps(melee, hurt)) continue;
         it.lastHitAttackId = attackId;
         outBody = hurt;
@@ -469,6 +489,7 @@ void InteractableBuilder::closedBurst(const Interactable& it){
 // =============================================================================================
 void InteractableBuilder::update(float dt, const SDL_FRect& player){
     m_time += dt;
+    m_playerCx = player.x + player.w * 0.5f;
     if(!m_interactables.empty()) MenuTheme::get().update(dt);   // in game nothing else ticks the menu colour cycle + heartbeat
 
     for(auto& it : m_interactables)

@@ -100,10 +100,10 @@ namespace {
                                                                                                                              { K::TELEPORT_POUNCE, "Blink Barrage", 500, 6000, 1000, 0, 0, 2, 0, 0, 8000, P2 },
                                                                                                                      }, BossBehavior::NONE, 1.45f, 1.0f, false, false, 0, 0.4f },
             // ------------------------------------------------------------------ WOODS (my own designs: "do something unique")
-            // Thorn Matriarch: a rooted carnivorous plant. It cannot move: thorn columns burst under you, spore clouds linger,
-            // a long vine lashes. Every big attack leaves the bulb open (extra damage).
-            { BossType::WOODS_THORN_MATRIARCH, Biome::WOODS, BossTier::MINI, "Thorn Matriarch",
-                    420, 200, 240, 0, combatType::GROUND, EnemyType::PREDATOR_CAT, 700, 900, 900, 0.0f, 1.0f, 3, {
+            // Guardian: a horned beast that holds its ground. Thorn columns burst under you, spore clouds linger, a long
+            // vine lashes. Every big attack leaves it open (extra damage). Hitbox sized to its sprite.
+            { BossType::WOODS_GUARDIAN, Biome::WOODS, BossTier::MINI, "Guardian",
+                    420, 190, 200, 0, combatType::GROUND, EnemyType::PREDATOR_CAT, 700, 900, 900, 0.0f, 1.0f, 3, {
                                                                                                                              { K::ERUPT,       "Thorn Snare",  700, 1600, 1300, 0, 0, 3, 0, 0, 4000, BOTH },
                                                                                                                              { K::SPORE_CLOUD, "Spore Cloud",  800,  600, 1300, 0, 0, 2, 0, 0, 7000, BOTH },
                                                                                                                              { K::BLADE_SLASH,  "Vine Lash",   600,  300, 900, 360, 0, 1, 0, 380, 1800, BOTH, 0, true, SLASH_SEQ(SLASH_LASH) },
@@ -160,7 +160,7 @@ namespace {
             // Merchant: the hooded trader was a swordswoman all along. Fast and clean in phase 1 (flurries you can parry, a dash strike,
             // a leap, and a reactive slide-away when you swing at her). At half health she sheds the cloak: the TIMELESS ANGEL skips
             // through time (blink pounces), calls down judgment columns and clockwork orbs. Beating her unlocks every shop upgrade.
-            { BossType::MERCHANT, Biome::MOUNTAIN, BossTier::MAIN, "Merchant",
+            { BossType::MERCHANT, Biome::MOUNTAIN, BossTier::MAIN, "Yove Yovela",
                     1000, 60, 125, 400, combatType::GROUND, EnemyType::CAVE_RAT, 900, 1100, 750, 0.5f, 1.0f, 7, {
                                                                                                                              { K::BLADE_SLASH, "Warrior Flurry", 320, 560, 550, 200, 480, 3, 0, 250, 1500, BOTH, 0, true, SLASH_SEQ(SLASH_SWORD, SLASH_RISING, SLASH_AXE) },
                                                                                                                              { K::CHARGE,     "Dash Strike",   380, 800, 650, 650, 1150, 0, 220, 0, 2800, BOTH },
@@ -178,7 +178,8 @@ namespace {
             {"STONE_GIANT_RAT", BossType::STONE_GIANT_RAT},             {"STONE_ANCIENT_SINNER", BossType::STONE_ANCIENT_SINNER},
             {"SHAFT_WARDEN", BossType::SHAFT_WARDEN},                   {"SHAFT_BRONTOS", BossType::SHAFT_BRONTOS},
             {"PLAINS_ANKYLOSAUR", BossType::PLAINS_ANKYLOSAUR},         {"PLAINS_SENTINEL_PARA", BossType::PLAINS_SENTINEL_PARA},
-            {"WOODS_THORN_MATRIARCH", BossType::WOODS_THORN_MATRIARCH}, {"WOODS_TREEHORN_ELDER", BossType::WOODS_TREEHORN_ELDER},
+            {"WOODS_GUARDIAN", BossType::WOODS_GUARDIAN},
+            {"WOODS_TREEHORN_ELDER", BossType::WOODS_TREEHORN_ELDER},
             {"MOUNTAIN_CAT_QUEEN", BossType::MOUNTAIN_CAT_QUEEN},       {"MOUNTAIN_BROTHER", BossType::MOUNTAIN_BROTHER},
             {"PEAK_THE_PREACHER", BossType::PEAK_THE_PREACHER},
             {"MERCHANT", BossType::MERCHANT},
@@ -283,7 +284,7 @@ BossTitleInfo getBossTitleInfo(BossType t){
         case T::SHAFT_BRONTOS:          return { BossRank::THREAT,    { "Three Heads, No Mercy", "Double Strike", nullptr } };
         case T::PLAINS_ANKYLOSAUR:      return { BossRank::THREAT,    { "Living Fortress", nullptr, nullptr } };
         case T::PLAINS_SENTINEL_PARA:   return { BossRank::CHALLENGE, { "Sentinel of the Plains", "Duty Unbound", nullptr } };
-        case T::WOODS_THORN_MATRIARCH:  return { BossRank::THREAT,    { "Rooted Hunger", nullptr, nullptr } };
+        case T::WOODS_GUARDIAN:         return { BossRank::THREAT,    { "Warden of the Thorns", nullptr, nullptr } };
         case T::WOODS_TREEHORN_ELDER:   return { BossRank::THREAT,    { "Ancient of the Woods", "Wildgrowth", nullptr } };
         case T::MOUNTAIN_CAT_QUEEN:     return { BossRank::THREAT,    { "Queen of Claws", nullptr, nullptr } };
         case T::MOUNTAIN_BROTHER:       return { BossRank::THREAT,    { "The Preacher's Brother", "Fury", nullptr } };
@@ -2617,7 +2618,7 @@ namespace {
 }
 
 // ====================================================================================================
-//  boss art: the Giant Rat and the Merchant / Timeless Angel have sprite sheets. Everything else is still the placeholder rectangle.
+//  boss art: the Giant Rat, the Brother and the Merchant / Timeless Angel have sprite sheets. Everything else is still the placeholder rectangle.
 //  Every sheet is ONE horizontal strip of equal frames. The animation is chosen from the boss's state + the attack it is in:
 //  wind-up (TELEGRAPH) and the strike (ATTACKING) each play their own part of the sheet, so the tell reads in the art.
 // ====================================================================================================
@@ -2628,6 +2629,11 @@ namespace {
         const int f = (int)(std::min(ms, 3600000u) / (unsigned int)std::max(1, s.delayMs));
         return s.loop ? f % n : std::min(f, n - 1);
     }
+    // Brother: his sheets are 640x320 frames with a ~130 px tall raptor standing on the bottom row. That canvas size says NOTHING
+    // about how big he is in the world: he is a huge boss (hitbox 270 px = ~3x the 85 px player), so the art is scaled so that his
+    // standing height (this many sheet pixels, measured on the idle pose) equals the hitbox height. Change the hitbox in the BossDef
+    // and the art follows; never size him from the frame.
+    constexpr float BROTHER_ART_STAND_PX = 130.0f;
     inline int artProgress(unsigned int elapsed, unsigned int total, int from, int to){      // frame `from`..`to` spread over `total` ms
         const float k = total > 0 ? std::clamp((float)elapsed / (float)total, 0.0f, 0.999f) : 0.0f;
         return from + (int)(k * (float)(to - from + 1));
@@ -2637,7 +2643,9 @@ namespace {
 bool BossBuilder::renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int camY) const {
     const bool rat      = b.type == BossType::STONE_GIANT_RAT;
     const bool merchant = b.type == BossType::MERCHANT;
-    if(!rat && !merchant) return false;
+    const bool guardian = b.type == BossType::WOODS_GUARDIAN;
+    const bool brother  = b.type == BossType::MOUNTAIN_BROTHER;
+    if(!rat && !merchant && !guardian && !brother) return false;
     const BossDef* def = getBossDef(b.type);
     if(!def) return false;
     AssetManager& am = Engine::Get().getAssetManager();
@@ -2656,6 +2664,8 @@ bool BossBuilder::renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int ca
     int frameW = 70, frameH = 70;
     float scale = 5.0f, bodyCx = 35.0f, footPad = 25.0f;      // (rat) body centre x in the frame, empty rows under the feet
     if(merchant){ frameW = 69; frameH = 44; scale = 4.0f; bodyCx = 27.0f; footPad = 1.0f; }
+    if(guardian){ frameW = 128; frameH = 128; scale = 3.5f; bodyCx = 64.0f; footPad = 36.0f; }
+    float brotherPad = 0.0f;                     // (brother) empty sheet rows under the feet: only the airborne poses float above the bottom row
 
     const bool dead = b.isDead();
     const bool stunned = !dead && now < b.staggerUntil;
@@ -2680,6 +2690,59 @@ bool BossBuilder::renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int ca
         }
         else if(moving){ sheet = run; frame = artFrame(inState, run); }
         else           { sheet = idle; frame = artFrame(inState, idle); }
+    } else if(guardian){
+        // Attack sheet (21): 0-10 crouch/rear-up tell, 11-16 slam, 17-20 settling/opening.
+        const ArtSheet idle{ TextureType::BOSS_GUARDIAN_IDLE, 7, 130, true }, move{ TextureType::BOSS_GUARDIAN_MOVE, 9, 90, true },
+                attack{ TextureType::BOSS_GUARDIAN_ATTACK, 21, 60, false }, death{ TextureType::BOSS_GUARDIAN_DEAD, 8, 120, false };
+        if(dead){ sheet = death; frame = artFrame(now > b.deathTime ? now - b.deathTime : 0u, death); }
+        else if(telegraph){ sheet = attack; frame = artProgress(inState, atk->windupMs, 0, 10); }
+        else if(attacking){ sheet = attack; frame = artProgress(inState, atk->activeMs, 11, 16); }
+        else if(b.state == BossState::RECOVER && atk){ sheet = attack; frame = artProgress(inState, atk->recoverMs, 17, 20); }
+        else if(moving){ sheet = move; frame = artFrame(inState, move); }
+        else           { sheet = idle; frame = artFrame(inState, idle); }
+    } else if(brother){
+        const ArtSheet idle{ TextureType::BOSS_BROTHER_IDLE, 2, 420, true }, walk{ TextureType::BOSS_BROTHER_WALK, 6, 110, true },
+                run{ TextureType::BOSS_BROTHER_RUN, 6, 70, true }, roar{ TextureType::BOSS_BROTHER_ROAR, 6, 100, false },
+                bite{ TextureType::BOSS_BROTHER_BITE, 10, 80, false }, crouch{ TextureType::BOSS_BROTHER_CROUCH, 2, 100, false },
+                jump{ TextureType::BOSS_BROTHER_JUMP, 1, 100, false }, fall{ TextureType::BOSS_BROTHER_FALL, 1, 100, false },
+                pounce{ TextureType::BOSS_BROTHER_POUNCE, 1, 100, false }, land{ TextureType::BOSS_BROTHER_LAND, 1, 100, false },
+                curl{ TextureType::BOSS_BROTHER_CURL, 1, 100, false }, hurt{ TextureType::BOSS_BROTHER_HURT, 1, 100, false },
+                death{ TextureType::BOSS_BROTHER_DEAD, 6, 130, false };
+        if(dead){ sheet = death; frame = artFrame(now > b.deathTime ? now - b.deathTime : 0u, death); }
+        else if(hurtPose){ sheet = hurt; frame = 0; }
+        else if(b.state == BossState::INTRO){ sheet = roar; frame = artProgress(inState, 1500, 0, 5); }
+        else if(b.state == BossState::PHASE_TRANSITION){ sheet = roar; frame = artProgress(inState, BOSS_PHASE_TRANSITION_MS, 0, 5); }
+        else if(telegraph || attacking){
+            switch(atk->kind){
+                case K::TAIL_SWEEP:                                               // low crouch winds the tail up, then the curled whip pose
+                    if(telegraph){ sheet = crouch; frame = artProgress(inState, atk->windupMs, 0, 1); }
+                    else         { sheet = curl;   frame = 0; brotherPad = 10.0f; }
+                    break;
+                case K::FLAMETHROWER:                                             // rears and inhales, then the open-mouthed roar frames loop while the breath is live
+                    if(telegraph){ sheet = roar; frame = artProgress(inState, atk->windupMs, 0, 2); }
+                    else         { sheet = roar; frame = 3 + (int)((inState / 90u) % 3u); }
+                    break;
+                case K::LEAP_SLAM:
+                    if(telegraph){ sheet = crouch; frame = artProgress(inState, atk->windupMs, 0, 1); }
+                    else if(!b.isGrounded){
+                        if(b.velocityY < -150.0f){ sheet = jump;   frame = 0; brotherPad = 45.0f; }
+                        else if(b.velocityY < 250.0f){ sheet = fall;   frame = 0; brotherPad = 105.0f; }
+                        else                         { sheet = pounce; frame = 0; brotherPad = 40.0f; }
+                    }
+                    else { sheet = land; frame = 0; }
+                    break;
+                case K::BITE_SNAP:                                                // head rears back, jaws open, then the snap
+                    if(telegraph){ sheet = bite; frame = artProgress(inState, atk->windupMs, 5, 6); }
+                    else         { sheet = bite; frame = artProgress(inState, std::max(1u, atk->activeMs), 7, 9); }
+                    break;
+                default: sheet = idle; frame = artFrame(inState, idle); break;
+            }
+        }
+        else if(moving){
+            const bool fast = std::fabs(b.artVx) > 230.0f || b.phase != BossPhase::PHASE_1;
+            sheet = fast ? run : walk; frame = artFrame(inState, sheet);
+        }
+        else { sheet = idle; frame = artFrame(inState, idle); }
     } else {
         const ArtSheet idle{ TextureType::BOSS_MERCHANT_IDLE, 6, 110, true }, run{ TextureType::BOSS_MERCHANT_RUN, 8, 70, true },
                 attack{ TextureType::BOSS_MERCHANT_ATTACK, 12, 60, false }, dashAtk{ TextureType::BOSS_MERCHANT_DASH_ATTACK, 10, 60, false },
@@ -2724,6 +2787,16 @@ bool BossBuilder::renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int ca
     if(!tex) return false;                       // sheet missing: fall back to the rectangle
     if(b.hidden) return true;                    // (blinking away: nothing is drawn, the landing marker is drawn by renderExtras)
     frame = std::clamp(frame, 0, std::max(0, sheet.frames - 1));
+    if(brother){
+        // frame size comes from the sheet itself (idle is 620 wide, the rest 640); the on-screen SIZE comes from the hitbox only
+        float tw = 0.0f, th = 0.0f;
+        SDL_GetTextureSize(tex, &tw, &th);
+        frameW = std::max(1, (int)(tw / (float)std::max(1, sheet.frames) + 0.5f));
+        frameH = std::max(1, (int)(th + 0.5f));
+        scale  = b.h / BROTHER_ART_STAND_PX;
+        bodyCx = (float)frameW * 0.5f;           // the raptor is centred in its frame (tail left, head right)
+        footPad = brotherPad;
+    }
 
     // ---- placement: the sprite is centred on the hitbox (body centre, so a flip does not slide it) and stands on its bottom ----
     const float dw = (float)frameW * scale, dh = (float)frameH * scale;
@@ -2767,6 +2840,7 @@ bool BossBuilder::renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int ca
     else if(b.isHurt)     SDL_SetTextureColorMod(tex, 255, 120, 120);
     else if(stunned){ const float p = 0.5f + 0.5f * std::sin(now * 0.03f); SDL_SetTextureColorMod(tex, (Uint8)(150 + 40 * p), (Uint8)(185 + 40 * p), 255); }
     else if(angel)        SDL_SetTextureColorMod(tex, 255, 236, 170);                           // gold-lit
+    else if(brother && b.phase != BossPhase::PHASE_1) SDL_SetTextureColorMod(tex, 255, 175, 165);   // Fury: a red cast
     const SDL_FlipMode flip = flipH ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
     SDL_RenderTextureRotated(r, tex, &src, &dst, 0.0, nullptr, flip);
     SDL_SetTextureColorMod(tex, 255, 255, 255);
@@ -2792,7 +2866,7 @@ bool BossBuilder::renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int ca
 void BossBuilder::renderBoss(SDL_Renderer* r, const Boss& b, int camX, int camY) const {
     const BossDef* def = getBossDef(b.type);
     if(!def) return;
-    if(renderBossArt(r, b, camX, camY)) return;       // sprite bosses (Giant Rat, Merchant); the rest are still rectangles
+    if(renderBossArt(r, b, camX, camY)) return;       // sprite bosses (Giant Rat, Guardian, Brother, Merchant); the rest are still rectangles
 
     Uint8 cr = 200, cg = 200, cb = 200;
     switch(def->biome){
