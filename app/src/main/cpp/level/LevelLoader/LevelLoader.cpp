@@ -56,6 +56,15 @@ void LevelLoader::parseLine(const std::string& line) {
         case 'V':
             parseMerchant(stream);
             break;
+        case 'U':
+            parseAsuka(stream);
+            break;
+        case 'Q':
+            parseQuestGiver(stream);
+            break;
+        case 'J':
+            parsePisuke(stream);
+            break;
         case 'K':
             parseBoss(stream);
             break;
@@ -359,8 +368,59 @@ void LevelLoader::parseMerchant(std::istringstream& ss) {
     ss >> w >> h;                         // optional
     if(ss.fail()){ w = 64.f; h = 208.f; }
     std::vector<std::string> noLines;
-    m_interactables.emplace_back(x, y, w, h, std::string("YOVE YOVELA"), noLines);
+    m_interactables.emplace_back(x, y, w, h, std::string("MERCHANT"), noLines);
     m_interactables.back().isMerchant = true;
+}
+
+// U x y [w h]
+//   Asuka's Thursday cameo. Same trigger-area convention as V / I lines (w h default 64 x 208, she stands on the floor there).
+//   Thursday = Asuka and her dialogue, any other day = a small note. The dialogue itself is built in InteractableBuilder::init.
+void LevelLoader::parseAsuka(std::istringstream& ss) {
+    float x = 0.f, y = 0.f, w = 64.f, h = 208.f;
+    ss >> x >> y;
+    if(ss.fail()){
+        LOGE("Malformed Asuka (U) line: needs x y");
+        return;
+    }
+    ss >> w >> h;                         // optional
+    if(ss.fail()){ w = 64.f; h = 208.f; }
+    std::vector<std::string> noLines;
+    m_interactables.emplace_back(x, y, w, h, std::string("THURSDAY_GIRL"), noLines);
+    m_interactables.back().isAsuka = true;
+}
+
+// Q x y [w h]
+//   Oreomon & Noobeta, the side-quest givers (same trigger-area convention as V / U / I lines, default 64 x 208).
+void LevelLoader::parseQuestGiver(std::istringstream& ss) {
+    float x = 0.f, y = 0.f, w = 64.f, h = 208.f;
+    ss >> x >> y;
+    if(ss.fail()){
+        LOGE("Malformed quest giver (Q) line: needs x y");
+        return;
+    }
+    ss >> w >> h;                         // optional
+    if(ss.fail()){ w = 64.f; h = 208.f; }
+    std::vector<std::string> noLines;
+    m_interactables.emplace_back(x, y, w, h, std::string("OREOMON"), noLines);
+    m_interactables.back().isQuestGiver = true;
+}
+
+// J x y [radius]
+//   Pisuke, caged. He only exists in the level the quest picked (see InteractableBuilder::init); `radius` = how far (px) an
+//   enemy may stand from him and still keep him caged (default 600).
+void LevelLoader::parsePisuke(std::istringstream& ss) {
+    float x = 0.f, y = 0.f, radius = 600.f;
+    ss >> x >> y;
+    if(ss.fail()){
+        LOGE("Malformed Pisuke (J) line: needs x y");
+        return;
+    }
+    ss >> radius;                         // optional
+    if(ss.fail() || radius <= 0.f) radius = 600.f;
+    std::vector<std::string> noLines;
+    m_interactables.emplace_back(x, y, 64.f, 208.f, std::string("PISUKE"), noLines);
+    m_interactables.back().isPisuke = true;
+    m_interactables.back().guardRadius = radius;
 }
 
 // E x y ENEMY_TYPE pathStartX pathEndX speed [AERIAL]

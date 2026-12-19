@@ -37,6 +37,12 @@ E 600.00 600.00 SINNERS_CHILD 64.00 600.00 250.00
 E 1000.00 600.00 SINNERS_CHILD 700.00 1000.00 250.00
 E 3000.00 600.00 SINNERS_CHILD 1300.00 3000.00 250.00
 
+# Oreomon & Noobeta: side quest giver (find their lost friend Pisuke in a later level)
+Q 300.00 560.00 64.00 208.00
+
+# Asuka (Thursday only; a note on other days)
+U 2450.00 560.00 64.00 208.00
+
 C 2900.00 320.00 256.00 256.00 NO_FLAG
 
 

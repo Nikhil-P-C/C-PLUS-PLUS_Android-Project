@@ -53,3 +53,6 @@ L 1850 300 440 140 190 255 1.0 0.35 1
 L 2500 500 440 255 170 90 1.0 0.1 1
 L 3030 450 440 140 190 255 1.0 0.35 1
 Z WIND=0.6 GUST=0.6
+
+# Pisuke, caged (only appears if Oreomon's quest picked this level). Freed once every enemy within 500px is dead.
+J 2400.00 560.00 500

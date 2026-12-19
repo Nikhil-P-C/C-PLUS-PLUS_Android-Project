@@ -8,6 +8,11 @@
 #include <algorithm>
 #include "utils/Upgrades.h"
 
+// Oreomon & Noobeta's side quest: find their lost friend Pisuke somewhere in the levels ahead.
+enum class PisukeQuest{ NONE, DENIED, ACCEPTED, RESCUED, FAILED };
+// the levels whose .txt holds a J line (Pisuke's cage). Keep in sync with assets/Levels.
+inline bool pisukeLevelExists(int level){ return level == 5 || level == 7 || level == 9; }
+
 enum PlayerSkin{
     YELLOW=0,
     BLUE=1,
@@ -98,12 +103,36 @@ public:
     float beamCostMul() const{ return Upgrades::BEAM_COST_MUL[m_upgrade[Upgrades::BEAM]]; }
     bool  dashPhasesHazards() const{ return m_upgrade[Upgrades::DASH] > 0; }
 
+    // ---- Oreomon / Noobeta / Pisuke quest + the "last stand" buff it unlocks ------------------------------------------------
+    PisukeQuest getPisukeQuest() const{ return m_pisukeQuest; }
+    int  getPisukeLevel() const{ return m_pisukeLevel; }               // the level Pisuke is waiting in (-1 = none)
+    void acceptPisukeQuest(int level){ m_pisukeQuest = PisukeQuest::ACCEPTED; m_pisukeLevel = level; }
+    void denyPisukeQuest(){ if(m_pisukeQuest == PisukeQuest::NONE) m_pisukeQuest = PisukeQuest::DENIED; }
+    // Pisuke was freed: the buff is his thank-you gift. It is usable at once and re-arms on every level from now on.
+    void rescuePisuke(){ m_pisukeQuest = PisukeQuest::RESCUED; m_lastStandUnlocked = true; m_lastStandReady = true; }
+    bool hasLastStand() const{ return m_lastStandUnlocked; }
+    bool isLastStandReady() const{ return m_lastStandReady; }
+    // a hit that would end you on your last heart: true once per level, you stay on that heart instead
+    bool consumeLastStand(){ if(!m_lastStandReady) return false; m_lastStandReady = false; m_lastStandBroke = true; return true; }
+    // the HUD polls this once: true right after the golden aura was spent (it plays the shatter)
+    bool takeLastStandBroke(){ const bool b = m_lastStandBroke; m_lastStandBroke = false; return b; }
+    // called by GameState when a level is built: re-arms the buff, and the quest fails if you walked past Pisuke's level
+    void onLevelLoaded(int level){
+        m_lastStandReady = m_lastStandUnlocked;
+        if(m_pisukeQuest == PisukeQuest::ACCEPTED && level > m_pisukeLevel) m_pisukeQuest = PisukeQuest::FAILED;
+    }
+
     // a fresh run: new game / back to the title screen. Score, fruit, upgrades, hearts and magic all start over.
     void resetRun(){
         m_fruitCollectionScore = 0;
         m_fruit = 0;
         for(int& level : m_upgrade) level = 0;
         m_merchantDefeated = false;
+        m_pisukeQuest = PisukeQuest::NONE;
+        m_pisukeLevel = -1;
+        m_lastStandUnlocked = false;
+        m_lastStandReady = false;
+        m_lastStandBroke = false;
         m_hp = getMaxHP();
         m_magic = Upgrades::STARTING_MAGIC;
         m_isInvincible = false;
@@ -156,6 +185,11 @@ private:
     int m_fruitCollectionScore = 0;
     int m_fruit = 0;                                   // spendable fruit (the merchant's currency)
     int m_upgrade[Upgrades::COUNT] = {0,0,0,0,0};      // levels bought, see utils/Upgrades.h
+    PisukeQuest m_pisukeQuest = PisukeQuest::NONE;     // Oreomon & Noobeta's quest (reset every run)
+    int  m_pisukeLevel = -1;
+    bool m_lastStandUnlocked = false;                  // Pisuke's gift: survive a lethal hit once per level
+    bool m_lastStandReady = false;
+    bool m_lastStandBroke = false;
     bool m_merchantDefeated = false;                   // the hidden Merchant boss was beaten (see unlockAllUpgrades)
     unsigned int m_lastHit =0;
     int m_hp = Upgrades::BASE_HEARTS;

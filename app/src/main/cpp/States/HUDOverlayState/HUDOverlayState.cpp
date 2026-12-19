@@ -2,8 +2,29 @@
 // Created by LENOVO on 03-08-2026.
 //
 #include "HUDOverlayState.h"
+#include <cmath>
+#include <algorithm>
+
+namespace {
+    // soft filled circle as a triangle fan (additive glow rings are stacked from these)
+    void fillDisc(SDL_Renderer* r, float cx, float cy, float rad, SDL_FColor c){
+        constexpr int N = 28;
+        SDL_Vertex v[N + 1];
+        int idx[N * 3];
+        v[0] = {{cx, cy}, c, {0.0f, 0.0f}};
+        for(int i = 0; i < N; ++i){
+            const float a = (float)i * (6.2831853f / (float)N);
+            v[i + 1] = {{cx + std::cos(a) * rad, cy + std::sin(a) * rad}, c, {0.0f, 0.0f}};
+            idx[i * 3] = 0; idx[i * 3 + 1] = i + 1; idx[i * 3 + 2] = (i + 1) % N + 1;
+        }
+        SDL_RenderGeometry(r, nullptr, v, N + 1, idx, N * 3);
+    }
+    // which heart is the "last stand heart": the final one still alive
+    int lastStandHeart(int hp, int count){ return std::clamp(hp, 1, std::max(1, count)) - 1; }
+}
 void HUDOverlayState::render(SDL_Renderer *renderer) {
     m_renderer =renderer;
+    renderLastStandAura(renderer);                       // behind the hearts
     for(size_t i = 0; i < m_hearts.size(); i++){
         SDL_FRect dst = m_hearts[i].heartRect;
         SDL_FRect src{0.00f + (float)m_hearts[i].currentFrame * m_spriteWidth,0.0f,
@@ -11,8 +32,95 @@ void HUDOverlayState::render(SDL_Renderer *renderer) {
         SDL_RenderTexture(renderer,Engine::Get().getAssetManager().getTexture(TextureType::HUD_HEALTH_HEART),
                           &src,&dst);
     }
+    renderShatter(renderer);                             // in front of the hearts
     renderMagicBar(renderer);
     renderFruitCounter(renderer);
+
+    // Pisuke's gift: a small diamond under the magic bar. Gold = the last stand is ready this level, grey = already used.
+    const PlayerDetail& pd = PlayerDetail::getInstance();
+    if(pd.hasLastStand()){
+        const bool ready = pd.isLastStandReady();
+        const float pulse = ready ? 0.75f + 0.25f * std::sin((float)SDL_GetTicks() * 0.005f) : 0.5f;
+        const SDL_FColor c = ready ? SDL_FColor{1.0f, 0.82f, 0.30f, pulse} : SDL_FColor{0.55f, 0.55f, 0.60f, 0.6f};
+        const float cx = 42.0f, cy = 116.0f, r = 11.0f;
+        const SDL_Vertex v[4] = {{{cx, cy - r}, c, {0, 0}}, {{cx + r, cy}, c, {0, 0}}, {{cx, cy + r}, c, {0, 0}}, {{cx - r, cy}, c, {0, 0}}};
+        const int idx[6] = {0, 1, 2, 0, 2, 3};
+        SDL_BlendMode prevBlend = SDL_BLENDMODE_NONE;
+        SDL_GetRenderDrawBlendMode(renderer, &prevBlend);
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_RenderGeometry(renderer, nullptr, v, 4, idx, 6);
+        SDL_SetRenderDrawBlendMode(renderer, prevBlend);
+    }
+}
+
+void HUDOverlayState::renderLastStandAura(SDL_Renderer* renderer) const {
+    const PlayerDetail& pd = PlayerDetail::getInstance();
+    if(!pd.hasLastStand() || !pd.isLastStandReady() || m_hearts.empty() || pd.getPlayerHP() <= 0) return;
+    const int i = lastStandHeart(pd.getPlayerHP(), (int)m_hearts.size());
+    const SDL_FRect& hr = m_hearts[i].heartRect;
+    const float cx = hr.x + hr.w * 0.5f, cy = hr.y + hr.h * 0.5f;
+    const float t = (float)SDL_GetTicks() * 0.001f;
+    const float pulse = 0.5f + 0.5f * std::sin(t * 3.2f);
+    const float boost = (pd.getPlayerHP() == 1) ? 1.5f : 1.0f;      // on the very last heart the aura burns brighter
+
+    SDL_BlendMode prev = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(renderer, &prev);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_ADD);
+    const float base = 34.0f + 4.0f * pulse;
+    for(int k = 0; k < 7; ++k){                                      // stacked discs = a soft golden halo
+        const float rad = base * (1.0f - 0.13f * (float)k) + 14.0f;
+        fillDisc(renderer, cx, cy, rad, SDL_FColor{1.0f, 0.78f, 0.28f, (0.05f + 0.012f * (float)k) * boost});
+    }
+    for(int k = 0; k < 6; ++k){                                      // tiny sparks orbiting the heart
+        const float ang = t * 1.6f + (float)k * 1.0471976f;
+        const float orad = 38.0f + 3.0f * std::sin(t * 2.0f + (float)k);
+        fillDisc(renderer, cx + std::cos(ang) * orad, cy + std::sin(ang) * orad * 0.8f, 2.6f, SDL_FColor{1.0f, 0.92f, 0.62f, 0.85f});
+    }
+    SDL_SetRenderDrawBlendMode(renderer, prev);
+}
+
+void HUDOverlayState::spawnShatter(float cx, float cy){
+    m_ringAge = 0.0f; m_ringX = cx; m_ringY = cy;
+    for(int i = 0; i < 22 && m_shards.size() < 60; ++i){
+        const float ang = (float)i * (6.2831853f / 22.0f) + (float)(i % 3) * 0.17f;
+        const float sp = 90.0f + (float)((i * 37) % 160);
+        GoldShard g;
+        g.x = cx; g.y = cy;
+        g.vx = std::cos(ang) * sp;
+        g.vy = std::sin(ang) * sp - 90.0f;
+        g.rot = (float)i; g.spin = ((i % 2) ? 1.0f : -1.0f) * (4.0f + (float)(i % 5));
+        g.size = 5.0f + (float)((i * 13) % 9);
+        g.age = 0.0f; g.life = 0.7f + (float)((i * 11) % 6) * 0.1f;
+        m_shards.push_back(g);
+    }
+}
+
+void HUDOverlayState::renderShatter(SDL_Renderer* renderer) const {
+    if(m_shards.empty() && m_ringAge < 0.0f) return;
+    SDL_BlendMode prev = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(renderer, &prev);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_ADD);
+    if(m_ringAge >= 0.0f){                                           // a golden flash that blows outward
+        const float k = std::min(1.0f, m_ringAge / 0.45f);
+        const float rad = 20.0f + 70.0f * k;
+        const float a = (1.0f - k) * (1.0f - k);
+        fillDisc(renderer, m_ringX, m_ringY, rad, SDL_FColor{1.0f, 0.84f, 0.38f, 0.30f * a});
+        fillDisc(renderer, m_ringX, m_ringY, rad * 0.55f, SDL_FColor{1.0f, 0.95f, 0.75f, 0.35f * a});
+    }
+    for(const GoldShard& g : m_shards){                              // each shard is a spinning golden triangle
+        const float k = g.age / g.life;
+        const float a = (1.0f - k);
+        const float s = g.size * (1.0f - 0.4f * k);
+        SDL_Vertex v[3];
+        for(int j = 0; j < 3; ++j){
+            const float ang = g.rot + (float)j * 2.0943951f + (j == 1 ? 0.5f : 0.0f);
+            const float rr = (j == 0) ? s : s * 0.6f;
+            v[j] = {{g.x + std::cos(ang) * rr, g.y + std::sin(ang) * rr},
+                    SDL_FColor{1.0f, j == 0 ? 0.95f : 0.76f, j == 0 ? 0.62f : 0.26f, a}, {0.0f, 0.0f}};
+        }
+        SDL_RenderGeometry(renderer, nullptr, v, 3, nullptr, 0);
+    }
+    SDL_SetRenderDrawBlendMode(renderer, prev);
 }
 
 void HUDOverlayState::renderMagicBar(SDL_Renderer* renderer) const {
@@ -80,6 +188,23 @@ void HUDOverlayState::update(float dt) {
         if(std::fabs(target - m_shownMagic) < 0.2f) m_shownMagic = target;
     }
     updateAnimation();
+
+    // the golden last-stand aura was just spent: shatter it where the last stand heart sits
+    if(PlayerDetail::getInstance().takeLastStandBroke() && !m_hearts.empty()){
+        const int hi = lastStandHeart(PlayerDetail::getInstance().getPlayerHP(), (int)m_hearts.size());
+        const SDL_FRect& hr = m_hearts[hi].heartRect;
+        spawnShatter(hr.x + hr.w * 0.5f, hr.y + hr.h * 0.5f);
+    }
+    for(size_t i = 0; i < m_shards.size();){
+        GoldShard& g = m_shards[i];
+        g.age += dt;
+        if(g.age >= g.life){ g = m_shards.back(); m_shards.pop_back(); continue; }
+        g.vy += 900.0f * dt;
+        g.x += g.vx * dt; g.y += g.vy * dt;
+        g.rot += g.spin * dt;
+        ++i;
+    }
+    if(m_ringAge >= 0.0f){ m_ringAge += dt; if(m_ringAge > 0.5f) m_ringAge = -1.0f; }
 
     int currentHP = PlayerDetail::getInstance().getPlayerHP();
     if (currentHP < 0) currentHP = 0;

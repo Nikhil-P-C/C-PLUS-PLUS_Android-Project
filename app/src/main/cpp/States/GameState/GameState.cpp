@@ -574,6 +574,23 @@ void GameState::update(float dt){
     m_fruitBuilder.update(dt);
 
     // interactables: open/advance dialogs, and hold the player still while one is open
+    if(m_interactableBuilder.isChoicePending()){      // ACCEPT / DENY: left / right picks (interact confirms below)
+        const InputDispatcher& in = InputDispatcher::getInstance();
+        m_interactableBuilder.selectChoice(in.movingLeft ? -1 : (in.movingRight ? 1 : 0));
+    }
+    // Pisuke stays caged while any enemy stands within his guard radius
+    for(const Interactable& qi : m_interactableBuilder.getInteractables()){
+        if(!qi.isPisuke) continue;
+        const float pcx = qi.x + qi.w * 0.5f, pcy = qi.y + qi.h * 0.5f;
+        bool guarded = false;
+        for(const Enemy& en : m_enemyBuilder.getEnemies()){
+            if(en.isDead) continue;                  // defeated enemies stay in the list, flagged dead
+            const float dx = (en.x + en.w * 0.5f) - pcx, dy = (en.y + en.h * 0.5f) - pcy;
+            if(dx * dx + dy * dy < qi.guardRadius * qi.guardRadius){ guarded = true; break; }
+        }
+        m_interactableBuilder.setPisukeGuarded(guarded);
+        break;
+    }
     if(InputDispatcher::getInstance().consumeInteract()) m_interactableBuilder.interact();
     if(m_interactableBuilder.consumeShopRequest()){ openShop(); return; }   // the merchant: shop screen, game paused under it
     m_interactableBuilder.update(dt, SDL_FRect{m_player.x, m_player.y, m_player.w, m_player.h});
@@ -1522,7 +1539,13 @@ void GameState::handlePlayerHit(TrapType hazardType, gameMath::collisionSide sid
 
     PlayerDetail::getInstance().setLastHitTime(now);
 
-    PlayerDetail::getInstance().subPlayerHP(1);
+    // Pisuke's gift: a hit that would finish you on your last heart leaves you standing instead (once per level)
+    if(PlayerDetail::getInstance().getPlayerHP() <= 1 && PlayerDetail::getInstance().consumeLastStand()){
+        m_particleSystem.emitHealSparkle(m_player.x + m_player.w * 0.5f, m_player.y);
+        m_particleSystem.emitHealSparkle(m_player.x + m_player.w * 0.5f, m_player.y + m_player.h * 0.5f);
+    } else {
+        PlayerDetail::getInstance().subPlayerHP(1);
+    }
 
     PlayerDetail::getInstance().setInvincibility(true);
     m_hurtAnimEndTime = now + HURT_ANIM_MS;
@@ -2164,7 +2187,8 @@ void GameState::setLevel(int level) {
     m_enemyBuilder.init(m_enemies);
     m_bossBuilder.init(m_bosses);
     m_bossWasAlive = m_bossBuilder.hasLivingBoss();
-    m_interactableBuilder.init(m_levelLoader.getInteractables());
+    PlayerDetail::getInstance().onLevelLoaded(m_level);     // re-arms the last-stand buff, fails the Pisuke quest if you passed his level
+    m_interactableBuilder.init(m_levelLoader.getInteractables(), m_level);
     GroundShapeBuilder builder;
     m_wallShape = builder.build(m_grounds,TILE_SIZE,(int)SCALE);
     m_backgroundBuilder.init(m_backgroundElements);
@@ -2286,6 +2310,10 @@ void GameState::debugJumpToLevel(int level) {
     Engine::Get().popOverlayState();          // HUD
     Engine::Get().popOverlayState();          // DebugState (we are only called while it exists)
     InputDispatcher::getInstance().inputLogClear();
+    // test aid: with the Pisuke quest accepted, jumping onto a level that holds a J line makes THAT level Pisuke's (otherwise a jump
+    // past his random level would fail the quest, and a jump to another level would show no Pisuke)
+    if(PlayerDetail::getInstance().getPisukeQuest() == PisukeQuest::ACCEPTED && pisukeLevelExists(std::clamp(level, 0, LAST_LEVEL)))
+        PlayerDetail::getInstance().acceptPisukeQuest(std::clamp(level, 0, LAST_LEVEL));
     Engine::Get().pushOverlayState(std::make_unique<TransitionState>(m_renderer, std::clamp(level, 0, LAST_LEVEL)));
 }
 

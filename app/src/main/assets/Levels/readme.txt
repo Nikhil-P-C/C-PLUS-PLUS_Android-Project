@@ -95,6 +95,23 @@ I x y w h SPEAKER line one|line two|line three
     button advances the text. The player is held still while a dialog is open.
     example:  I 300 560 64 208 OLD_MAN Welcome, traveler.|Mind the cave ahead.
 
+U x y [w h]
+    Asuka's Thursday-only cameo (w h default 64 208, same convention as I lines). On a Thursday (device date) she stands
+    there and talks; her lines depend on how many different Thursdays you have met her (saved in asuka.sav). On every
+    other day the spot shows a small note you can read instead.
+    example:  U 2450 560
+
+Q x y [w h]
+    Oreomon & Noobeta, the side-quest givers (w h default 64 208, same as I / U lines). They chat, then the last page offers
+    ACCEPT / DENY (left / right + interact, or tap). Accepting picks one of the later levels that has a J line (Pisuke).
+    example:  Q 300 560
+
+J x y [radius]
+    Pisuke, caged. Only exists in the level the accepted quest picked. Kill every enemy within `radius` px (default 600) to
+    open the cage, then talk to him: he gives the "last stand" buff (survive one lethal hit per level, gold diamond under
+    the magic bar). Levels that carry a J line must also be listed in pickPisukeLevel() in level/Interactables.cpp (5, 7, 9).
+    example:  J 2400 560 500
+
 K x y BOSS_TYPE [phase1Music [phase2Music [phase3Music] [gain]]]
     boss (see level/Bosses.cpp for the 13 types). x y = top-left of its hitbox, it falls onto the floor.
     The fight starts when the player walks into the arena (A); until the boss dies the camera is pinned on the
