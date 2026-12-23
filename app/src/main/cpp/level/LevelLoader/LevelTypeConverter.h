@@ -284,3 +284,14 @@ namespace {
     }
 
 }
+static inline DecorSet toDecorSet(const std::string& s){
+    if(s == "MOSS_CAVE")    return DecorSet::MOSS_CAVE;
+    if(s == "STONE_CAVE")   return DecorSet::STONE_CAVE;
+    if(s == "WOODEN_SHAFT") return DecorSet::WOODEN_SHAFT;
+    if(s == "PLAINS")       return DecorSet::PLAINS;
+    if(s == "WOODS")        return DecorSet::WOODS;
+    if(s == "MOUNTAIN")     return DecorSet::MOUNTAIN;
+    if(s == "PEAK")         return DecorSet::PEAK;
+    if(s == "ALIEN")        return DecorSet::ALIEN;
+    return DecorSet::AUTO;
+}

@@ -243,6 +243,7 @@ enum class TextureType{
     ENEMY_DASPELTOSAURUS_SEEK,
     ENEMY_DASPELTOSAURUS_ATTACK1,
     ENEMY_DASPELTOSAURUS_ATTACK2,
+    DECOR_SHEET,    // see level/Decor.h
 
     COUNT
 };

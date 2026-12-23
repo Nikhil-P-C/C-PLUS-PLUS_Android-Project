@@ -6,6 +6,7 @@
 #include "utils/PlayerData.h"   // ALIEN_* level numbers
 #include "level/Traps.h"
 #include "level/Fruits.h"
+#include "level/Decor.h"
 #include "level/BlockShapeBuilder.h"
 #include "level/CheckPoint.h"
 #include "utils/utils.h"
@@ -57,6 +58,9 @@ public:
     const std::vector<Fruit>& getFruits(){
         return m_fruits;
     }
+    // 'O' records: breakable decorative props, and the level set whose art they use
+    const std::vector<Decor>& getDecor() const { return m_decor; }
+    DecorSet getDecorSet() const { return m_decorSet; }
     const std::vector<Trap>& getTraps(){
         return m_traps;
     }
@@ -124,6 +128,8 @@ private:
 
     void parseFruits(std::istringstream& ss);
 
+    void parseDecor(std::istringstream& ss);
+
     void parseBackGround(std::istringstream& ss);
 
     void parseForeGround(std::istringstream& ss);
@@ -159,6 +165,8 @@ private:
     std::vector<LevelGround> m_levelWalls;
     std::vector<Fruit> m_fruits;
     std::vector<Trap> m_traps;
+    std::vector<Decor> m_decor;
+    DecorSet m_decorSet = DecorSet::AUTO;
     std::vector<Block> m_blocks;
     std::vector<Enemy> m_enemies;
     std::vector<Interactable> m_interactables;

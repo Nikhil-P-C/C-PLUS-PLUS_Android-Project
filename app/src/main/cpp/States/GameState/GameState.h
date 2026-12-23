@@ -258,6 +258,7 @@ public:
     const std::vector<LevelGround>& getLevelGrounds(){
         return m_grounds;
     }
+    const std::vector<Decor>& getDecor() const { return m_decorBuilder.getDecor(); }
     const std::vector<Fruit>& getFruits(){
         return m_fruits;
     }
@@ -321,6 +322,7 @@ private:
 
     SDL_FRect  m_wallCollisionRect{0.00f};
     FruitBuilder m_fruitBuilder;
+    DecorBuilder m_decorBuilder;           // breakable props ('O' records)
     TrapBuilder m_trapBuilder;
     EnemiesBuilder m_enemyBuilder;
     std::vector<Boss> m_bosses;

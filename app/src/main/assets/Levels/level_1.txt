@@ -66,3 +66,9 @@ L 2500 500 440 255 170 90 1.0 0.35 1
 L 3030 450 380 90 255 200 0.9 0.0 0
 
 Z AUTO SUNPRESET=SUNSET SUNSIZE=1.5
+
+# decorative test props (4th one floats: jump and down slash it)
+O 220 640 1
+O 300 640 2
+O 420 640 3 FLIP
+O 540 520 4

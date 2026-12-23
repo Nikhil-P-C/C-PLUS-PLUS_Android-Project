@@ -62,6 +62,14 @@ void DebugState::render(SDL_Renderer *renderer) {
                                  beamHitBox.w,beamHitBox.h};
     SDL_SetRenderDrawColor(renderer,255,0,255,255);
     SDL_RenderRect(renderer,&beamHitBoxBorder);
+    //decor (green)
+    SDL_SetRenderDrawColor(renderer,0,255,0,255);
+    for(const Decor& decor : m_gameState->getDecor()){
+        if(decor.broken) continue;
+        SDL_FRect box = DecorBuilder::hitBox(decor);
+        box.x -= camX; box.y -= camY;
+        SDL_RenderRect(renderer,&box);
+    }
     //traps
     const std::vector<Trap>& m_traps = m_gameState->getTraps();
 

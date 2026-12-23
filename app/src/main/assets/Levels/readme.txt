@@ -9,6 +9,22 @@ B Blocks
 F Fruits
 T Traps
 C CheckPoint
+O x y variant [FLIP]
+    breakable decorative prop, 64x64 px, x y = top-left, anywhere in the level. Not solid. Any slash or the beam
+    breaks it; a down slash pogos off it. variant = 1..4. To stand one on a floor whose top is at 704, use y = 640.
+      set           1              2              3              4
+      MOSS_CAVE     glow mushroom  fern           spore pod      mossy rock
+      STONE_CAVE    stalagmite     rubble         crystal        urn
+      WOODEN_SHAFT  crate          barrel         lantern        cart wheel
+      PLAINS        tall grass     flowers        hay bale       fence
+      WOODS         stump          bush           toadstool      log
+      MOUNTAIN      cairn          dry shrub      boulder        banner
+      PEAK          snowman        ice spikes     snowy bush     stone lantern
+      ALIEN         egg            tentacle       console        orb
+    O SET name      picks the set for the whole level. Without it the background decides:
+                    bright cave = MOSS_CAVE, cave = STONE_CAVE, meadows/sunflower = PLAINS, forest = WOODS,
+                    snowy = PEAK, alien levels = ALIEN. (WOODEN_SHAFT and MOUNTAIN always need the line.)
+    examples:  O 300 640 1          O 420 640 2 FLIP          O SET WOODEN_SHAFT
 D darkness [playerRadius playerSoftness]
     ambient darkness 0..1 for the level + size of the light around the player (default 0.20 100 250)
 L x y radius r g b intensity [flicker] [visible]

@@ -230,6 +230,7 @@ void GameState::render(SDL_Renderer* renderer)  {
 
     }
 
+    m_decorBuilder.render(m_renderer);
     m_particleSystem.render(m_renderer);
     m_trapBuilder.render(m_renderer);
     m_fruitBuilder.render(m_renderer);
@@ -579,6 +580,7 @@ void GameState::update(float dt){
 
     // (no magic regeneration any more: magic is only gained by landing slashes, see awardHitMagic)
     m_fruitBuilder.update(dt);
+    m_decorBuilder.update(dt);
 
     // interactables: open/advance dialogs, and hold the player still while one is open
     if(m_interactableBuilder.isChoicePending()){      // ACCEPT / DENY: left / right picks (interact confirms below)
@@ -774,6 +776,25 @@ void GameState::update(float dt){
     awardHitMagic(m_enemyBuilder.consumeSlashHits(), m_bossBuilder.consumeSlashHits());
     flushEnemyHitEffects();
 
+    // Decorative props: any slash or the beam breaks them, a downward slash also pogos.
+    {
+        float hitX = 0.0f, hitY = 0.0f;
+        int broke = 0;
+        if(m_isBeaming) broke += m_decorBuilder.breakTouching(m_beamHitBox, hitX, hitY);
+        const int slashed = m_isAttacking ? m_decorBuilder.breakTouching(m_playerHitBox, hitX, hitY) : 0;
+        if(slashed > 0){
+            m_wallHitId = m_attackId;       // the prop took the swing: no extra wall clink
+            if(m_slashDir == SlashDir::DOWN && m_pogoId != m_attackId) startPogo();
+            requestHitStop(0.03f);
+        }
+        if(broke + slashed > 0){
+            m_fxParticles.emitObjectSpark(hitX, hitY, m_isPlayerfacingRight ? -1.0f : 1.0f);
+            m_particleSystem.emitBurst(hitX, hitY, 10, 80.0f, 240.0f, 0.2f, 0.45f, 8.0f, 200, 190, 170);
+            Camera::getInstance().addTrauma(0.08f);
+            Engine::Get().getAssetManager().playSound(SoundType::SFX_ATTACK_SLASH_COLLISION);
+        }
+    }
+
     // Downward slash on a hazard trap / rock head = pogo. (Enemies pogo from onEnemyHit; walls, ground, platforms,
     // blocks and every other trap never bounce the player.) One bounce per swing.
     if(m_isAttacking && m_slashDir == SlashDir::DOWN && m_pogoId != m_attackId){
@@ -957,6 +978,7 @@ void GameState::update(float dt){
     m_ambientParticles.update(dt);
     updateAmbience(dt);
     m_fruitBuilder.update(dt);
+    m_decorBuilder.update(dt);
     m_trapBuilder.update(dt);
 
 }
@@ -1486,6 +1508,7 @@ void GameState::updateDeath(float dt) {
     m_ambientParticles.update(dt);
     updateAmbience(dt);
     m_fruitBuilder.update(dt);
+    m_decorBuilder.update(dt);
     m_trapBuilder.update(dt);
 
     if(m_deathTimer >= PLAYER_DEATH_TOTAL_S) openRespawnScreen();
@@ -2193,6 +2216,20 @@ void GameState::setLevel(int level) {
     m_blockBuilder.init(m_blocks,TILE_SIZE,SCALE);
     m_fruitBuilder.init(m_fruits);
     m_trapBuilder.init(m_traps);
+    {   // decor art follows the level set: the level's 'O SET' line, else guessed from the background
+        DecorSet set = m_levelLoader.getDecorSet();
+        if(set == DecorSet::AUTO){
+            switch(AmbienceFx::biomeFromBackground(m_backgroundElements)){
+                case AmbienceBiome::BRIGHT_CAVE: set = DecorSet::MOSS_CAVE;  break;
+                case AmbienceBiome::STONE_CAVE:  set = DecorSet::STONE_CAVE; break;
+                case AmbienceBiome::MEADOWS:     set = DecorSet::PLAINS;     break;
+                case AmbienceBiome::SNOWY:       set = DecorSet::PEAK;       break;
+                case AmbienceBiome::FOREST:      set = DecorSet::WOODS;      break;
+            }
+            if(isAlienLevel(level)) set = DecorSet::ALIEN;
+        }
+        m_decorBuilder.init(m_levelLoader.getDecor(), set);
+    }
     m_enemyBuilder.init(m_enemies);
     m_bossBuilder.init(m_bosses);
     m_bossWasAlive = m_bossBuilder.hasLivingBoss();

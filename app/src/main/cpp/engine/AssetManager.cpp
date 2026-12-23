@@ -399,6 +399,7 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::RED_SKIN,"sheets/DinoSprites - mort.png");
     loadTexture(TextureType::GREEN_SKIN,"sheets/DinoSprites - vita.png");
     loadTexture(TextureType::TILESET_SPRITE,"Platforms/Terrain.png");
+    loadTexture(TextureType::DECOR_SHEET,"Decor/decor_sheet.png");
     loadTexture(TextureType::BG_SKY,"Background/orig.png");
     loadTexture(TextureType::BG_CONFETTI,"misc/bg.png");
     loadTexture(TextureType::BG_CONFETTI_ANIMATED,"menu-animate.png");

@@ -44,6 +44,9 @@ void LevelLoader::parseLine(const std::string& line) {
         case 'F':
             parseFruits(stream);
             break;
+        case 'O':
+            parseDecor(stream);
+            break;
         case 'T':
             parseTraps(stream);
             break;
@@ -274,6 +277,29 @@ void LevelLoader::parseForeGround(std::istringstream &ss) {
         return;
     }
     m_foreGroundElements.emplace_back(x,y,w,h,parallaxFactorX,parallaxFactorY,isAnimated,type);
+}
+
+// O x y variant [FLIP]   |   O SET <level set>
+void LevelLoader::parseDecor(std::istringstream& ss) {
+    std::string first;
+    if(!(ss >> first)) return;
+    if(first == "SET"){
+        std::string name;
+        ss >> name;
+        m_decorSet = toDecorSet(name);
+        return;
+    }
+    Decor d;
+    int variant = 0;
+    std::istringstream xs(first);
+    if(!(xs >> d.x) || !(ss >> d.y >> variant) || variant < 1 || variant > DECOR_VARIANTS){
+        LOGE("Malformed decor line (O x y 1..4 [FLIP])");
+        return;
+    }
+    d.variant = variant - 1;
+    std::string option;
+    d.flip = static_cast<bool>(ss >> option) && option == "FLIP";
+    m_decor.push_back(d);
 }
 
 void LevelLoader::parseTraps(std::istringstream& ss) {
@@ -639,6 +665,8 @@ void LevelLoader::loadLevel(int level) {
     m_musicExplicit = false;
     m_lights.clear();
     m_darkRooms.clear();
+    m_decor.clear();
+    m_decorSet = DecorSet::AUTO;
     m_enemies.clear();
     m_interactables.clear();
     m_secretDoors.clear();
