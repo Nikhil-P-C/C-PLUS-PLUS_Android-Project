@@ -58,6 +58,7 @@ enum AmbienceFlag : uint32_t {
     AMB_THUNDER   = 1u << 7,
     AMB_SUNFLARE  = 1u << 8,
     AMB_AURORA    = 1u << 9,
+    AMB_CURSE     = 1u << 10,   // a cursed place (the hidden alien ship): breathing red-violet tint, dark vignette, rare glitch bars
     AMB_STORM     = AMB_RAIN | AMB_THUNDER | AMB_WIND,   // token only (Z STORM)
 };
 
@@ -183,6 +184,7 @@ private:
     struct View { float w, h, camX, camY; };
 
     View getView() const;
+    void renderCurse(SDL_Renderer* renderer);
     int  count(int base) const;
     void parseOptions(const std::vector<std::string>& tokens);
     void destroySprites();

@@ -10,6 +10,12 @@
 
 // Oreomon & Noobeta's side quest: find their lost friend Pisuke somewhere in the levels ahead.
 enum class PisukeQuest{ NONE, DENIED, ACCEPTED, RESCUED, FAILED };
+// The hidden alien branch (a secret warp, N record, leads in): 24 docking bay, 25 Commander (mini boss), 26 reactor deck,
+// 27 the Enslaved Ancestor (final boss). Beating it brings you back to the level (and spot) you entered from.
+constexpr int ALIEN_FIRST_LEVEL = 24;
+constexpr int ALIEN_LAST_LEVEL  = 27;
+inline bool isAlienLevel(int level){ return level >= ALIEN_FIRST_LEVEL && level <= ALIEN_LAST_LEVEL; }
+
 // the levels whose .txt holds a J line (Pisuke's cage). Keep in sync with assets/Levels.
 inline bool pisukeLevelExists(int level){ return level == 5 || level == 7 || level == 9; }
 
@@ -119,7 +125,24 @@ public:
     // called by GameState when a level is built: re-arms the buff, and the quest fails if you walked past Pisuke's level
     void onLevelLoaded(int level){
         m_lastStandReady = m_lastStandUnlocked;
-        if(m_pisukeQuest == PisukeQuest::ACCEPTED && level > m_pisukeLevel) m_pisukeQuest = PisukeQuest::FAILED;
+        if(m_pisukeQuest == PisukeQuest::ACCEPTED && !isAlienLevel(level) && level > m_pisukeLevel) m_pisukeQuest = PisukeQuest::FAILED;
+    }
+
+    // ---- the hidden alien branch: where you came in, so the way out puts you back there ---------------------------------------
+    void beginAlienBranch(int fromLevel, float x, float y){ m_alienFrom = fromLevel; m_alienX = x; m_alienY = y; m_alienReturnPending = false; }
+    // the branch is finished: the level to go back to (level 0 if you jumped in with the debug menu). The spawn spot is kept for takeAlienReturnSpawn.
+    int endAlienBranch(){
+        const int to = (m_alienFrom >= 0) ? m_alienFrom : 0;
+        m_alienReturnPending = (m_alienFrom >= 0);
+        m_alienReturnLevel = to;
+        m_alienFrom = -1;
+        return to;
+    }
+    // GameState asks when it builds a level: true once, for the level you return to
+    bool takeAlienReturnSpawn(int level, float& x, float& y){
+        if(!m_alienReturnPending || level != m_alienReturnLevel) return false;
+        x = m_alienX; y = m_alienY; m_alienReturnPending = false;
+        return true;
     }
 
     // a fresh run: new game / back to the title screen. Score, fruit, upgrades, hearts and magic all start over.
@@ -133,6 +156,8 @@ public:
         m_lastStandUnlocked = false;
         m_lastStandReady = false;
         m_lastStandBroke = false;
+        m_alienFrom = -1;
+        m_alienReturnPending = false;
         m_hp = getMaxHP();
         m_magic = Upgrades::STARTING_MAGIC;
         m_isInvincible = false;
@@ -190,6 +215,10 @@ private:
     bool m_lastStandUnlocked = false;                  // Pisuke's gift: survive a lethal hit once per level
     bool m_lastStandReady = false;
     bool m_lastStandBroke = false;
+    int   m_alienFrom = -1;                           // level the hidden warp was entered from (-1 = not in the branch)
+    float m_alienX = 0.0f, m_alienY = 0.0f;            // where the player stood in it (top-left of the player)
+    bool  m_alienReturnPending = false;
+    int   m_alienReturnLevel = -1;
     bool m_merchantDefeated = false;                   // the hidden Merchant boss was beaten (see unlockAllUpgrades)
     unsigned int m_lastHit =0;
     int m_hp = Upgrades::BASE_HEARTS;

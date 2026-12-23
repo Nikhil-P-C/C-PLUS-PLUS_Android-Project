@@ -15,6 +15,12 @@
 //
 // Created by LENOVO on 27-04-2026.
 //
+// the level that follows `level`; the hidden alien branch runs 24 -> 25 -> 26 -> 27 and then returns to where the warp was entered
+static int levelAfterCompleting(int level){
+    if(!isAlienLevel(level)) return nextLevelAfter(level);
+    return (level < ALIEN_LAST_LEVEL) ? level + 1 : PlayerDetail::getInstance().endAlienBranch();
+}
+
 GameState::GameState(SDL_Renderer *renderer,int level) {
 
     this->Name = "GameState";
@@ -34,7 +40,7 @@ GameState::GameState(SDL_Renderer *renderer,int level) {
     //init player attributes
     m_player.setSize(SPRITE_WIDTH*P_scale-80.00f,SPRITE_HEIGHT*P_scale-35.00f);
     // start at the level's 'S' spawn (setLevel() already stored it in m_respawnX/Y); levels without one keep the old default
-    if(m_levelLoader.hasSpawn()) m_player.setPosition(m_respawnX, m_respawnY, P_scale);
+    if(m_levelLoader.hasSpawn() || m_spawnOverridden) m_player.setPosition(m_respawnX, m_respawnY, P_scale);
     else                         m_player.setPosition(200.00f,400.00f,P_scale);
 
     m_player.setSpriteOffset(-40.00f,-20.00f);
@@ -249,6 +255,7 @@ void GameState::render(SDL_Renderer* renderer)  {
     m_enemyBuilder.render(m_renderer);
     m_bossBuilder.render(m_renderer);
     renderArenaGates(m_renderer);
+    renderSecretDoors(m_renderer);
     m_interactableBuilder.renderWorld(m_renderer);
 
     SDL_FRect dst = {m_player.x+m_player.spriteOffsetX-(float)camX,
@@ -919,6 +926,8 @@ void GameState::update(float dt){
         m_jumpsUsed = 1;   // coyote window over: the first jump is gone, only the air jump is left
     }
 
+    updateSecretDoors();
+
     // boss levels: the exit stays shut (and invisible) until every boss in the level is dead
     if(!m_bossBuilder.hasLivingBoss() &&
        gameMath::checkcollision(m_player.x,m_player.y,m_checkPoint.x,m_checkPoint.y,
@@ -939,7 +948,7 @@ void GameState::update(float dt){
         if(GameData::getInstance().isDebugEnabled())
             Engine::Get().popOverlayState();
         InputDispatcher::getInstance().inputLogClear();
-        Engine::Get().pushOverlayState(std::make_unique<TransitionState>(m_renderer,nextLevelAfter(m_level)));
+        Engine::Get().pushOverlayState(std::make_unique<TransitionState>(m_renderer,levelAfterCompleting(m_level)));
     }
 
     updateAnimation();
@@ -2210,6 +2219,16 @@ void GameState::setLevel(int level) {
         m_respawnX = m_levelLoader.getPlayer().x;
         m_respawnY = m_levelLoader.getPlayer().y;
     }
+    // back from the hidden alien branch: stand where the warp is, not at the level's start
+    m_spawnOverridden = false;
+    m_secretArmed = false;
+    {
+        float sx = 0.0f, sy = 0.0f;
+        if(PlayerDetail::getInstance().takeAlienReturnSpawn(level, sx, sy)){
+            m_respawnX = sx; m_respawnY = sy;
+            m_spawnOverridden = true;
+        }
+    }
 
     buildWallTiles();
 
@@ -2314,7 +2333,79 @@ void GameState::debugJumpToLevel(int level) {
     // past his random level would fail the quest, and a jump to another level would show no Pisuke)
     if(PlayerDetail::getInstance().getPisukeQuest() == PisukeQuest::ACCEPTED && pisukeLevelExists(std::clamp(level, 0, LAST_LEVEL)))
         PlayerDetail::getInstance().acceptPisukeQuest(std::clamp(level, 0, LAST_LEVEL));
-    Engine::Get().pushOverlayState(std::make_unique<TransitionState>(m_renderer, std::clamp(level, 0, LAST_LEVEL)));
+    Engine::Get().pushOverlayState(std::make_unique<TransitionState>(m_renderer, std::clamp(level, 0, ALIEN_LAST_LEVEL)));
+}
+
+// ====================================================================================================
+//  the hidden alien branch: the warp (N record)
+// ====================================================================================================
+void GameState::updateSecretDoors(){
+    const auto& doors = m_levelLoader.getSecretDoors();
+    if(doors.empty() || m_levelTransitioning || isAlienLevel(m_level)) return;
+    const SecretDoor* hit = nullptr;
+    for(const SecretDoor& d : doors){
+        if(m_player.x < d.x + d.w && m_player.x + m_player.w > d.x && m_player.y < d.y + d.h && m_player.y + m_player.h > d.y){ hit = &d; break; }
+    }
+    if(!hit){ m_secretArmed = true; return; }
+    if(!m_secretArmed) return;                 // we spawned on it (coming back from the branch): step out first
+
+    // go in: remember the spot (standing in the warp) so the way out puts the player back here
+    PlayerDetail::getInstance().beginAlienBranch(m_level, hit->x + hit->w * 0.5f - m_player.w * 0.5f, hit->y + hit->h - m_player.h);
+    m_levelTransitioning = true;
+    Engine::Get().popOverlayState();            // input overlay
+    Engine::Get().popOverlayState();            // HUD
+    if(GameData::getInstance().isDebugEnabled())
+        Engine::Get().popOverlayState();        // DebugState
+    InputDispatcher::getInstance().inputLogClear();
+    Engine::Get().pushOverlayState(std::make_unique<TransitionState>(m_renderer, ALIEN_FIRST_LEVEL));
+}
+
+// An unusual-looking segment of the wall: a slightly off-colour patch with violet hairline cracks and a slow, faint shimmer.
+// It brightens when the player is close, so a curious player gets a hint. Pure shapes, no texture.
+void GameState::renderSecretDoors(SDL_Renderer* renderer){
+    const auto& doors = m_levelLoader.getSecretDoors();
+    if(doors.empty() || isAlienLevel(m_level)) return;
+    const SDL_FRect cam = Camera::getInstance().getCamera();
+    const float t = (float)SDL_GetTicks() * 0.001f;
+    SDL_BlendMode prev = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(renderer, &prev);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    for(const SecretDoor& d : doors){
+        const float px = d.x - cam.x, py = d.y - cam.y;
+        if(px > cam.w + 100.0f || px + d.w < -100.0f || py > cam.h + 100.0f || py + d.h < -100.0f) continue;
+        const float dx = (m_player.x + m_player.w * 0.5f) - (d.x + d.w * 0.5f);
+        const float dy = (m_player.y + m_player.h * 0.5f) - (d.y + d.h * 0.5f);
+        const float near = std::clamp(1.0f - std::sqrt(dx * dx + dy * dy) / 420.0f, 0.0f, 1.0f);
+        const float shimmer = 0.5f + 0.5f * std::sin(t * 1.7f + d.x * 0.01f);
+
+        const SDL_FRect r{px, py, d.w, d.h};
+        SDL_SetRenderDrawColorFloat(renderer, 0.20f, 0.10f, 0.30f, 0.30f + 0.10f * shimmer + 0.15f * near);   // the off-colour patch
+        SDL_RenderFillRect(renderer, &r);
+        // brick-like seams, a little too regular for the rest of the wall
+        SDL_SetRenderDrawColorFloat(renderer, 0.55f, 0.35f, 0.80f, 0.22f + 0.30f * near);
+        for(float yy = d.y + 32.0f; yy < d.y + d.h; yy += 32.0f)
+            SDL_RenderLine(renderer, px, yy - cam.y, px + d.w, yy - cam.y);
+        // hairline cracks (fixed per door position, so they do not jitter)
+        SDL_SetRenderDrawColorFloat(renderer, 0.75f, 0.45f, 1.0f, 0.35f + 0.40f * near + 0.15f * shimmer);
+        float cx = px + d.w * 0.5f + std::sin(d.x) * 8.0f, cy = py;
+        for(int i = 0; i < 6; ++i){
+            const float nx = cx + std::sin(d.x * 0.37f + (float)i * 1.9f) * 14.0f;
+            const float ny = cy + d.h / 6.0f;
+            SDL_RenderLine(renderer, cx, cy, nx, ny);
+            cx = nx; cy = ny;
+        }
+        SDL_SetRenderDrawColorFloat(renderer, 0.65f, 0.40f, 1.0f, 0.18f + 0.35f * near);                       // outline
+        SDL_RenderRect(renderer, &r);
+        if(near > 0.15f){                                                                                       // faint violet motes drift up when you are close
+            for(int i = 0; i < 4; ++i){
+                const float k = std::fmod(t * 0.35f + (float)i * 0.25f, 1.0f);
+                const SDL_FRect m{px + d.w * (0.2f + 0.2f * (float)i) + std::sin(t * 2.0f + (float)i) * 4.0f, py + d.h * (1.0f - k) - 3.0f, 4.0f, 4.0f};
+                SDL_SetRenderDrawColorFloat(renderer, 0.85f, 0.6f, 1.0f, near * (1.0f - k) * 0.9f);
+                SDL_RenderFillRect(renderer, &m);
+            }
+        }
+    }
+    SDL_SetRenderDrawBlendMode(renderer, prev);
 }
 
 void GameState::resetBossFight() {

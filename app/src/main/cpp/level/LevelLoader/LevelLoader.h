@@ -3,6 +3,7 @@
 //
 #pragma once
 #include <vector>
+#include "utils/PlayerData.h"   // ALIEN_* level numbers
 #include "level/Traps.h"
 #include "level/Fruits.h"
 #include "level/BlockShapeBuilder.h"
@@ -30,6 +31,9 @@ constexpr int LAST_LEVEL = 23;
 inline int nextLevelAfter(int level){
     return (level + 1 > LAST_LEVEL) ? 0 : level + 1;
 }
+
+// N x y w h: a hidden warp into the alien branch. Drawn as an unusual-looking segment of wall / ground; walking into it teleports.
+struct SecretDoor{ float x = 0.f, y = 0.f, w = 64.f, h = 128.f; };
 
 class LevelLoader{
 public:
@@ -68,6 +72,7 @@ public:
     const std::vector<Interactable>& getInteractables(){
         return m_interactables;
     }
+    const std::vector<SecretDoor>& getSecretDoors() const { return m_secretDoors; }
     const std::vector<Enemy>& getEnemies(){
         return m_enemies;
     }
@@ -127,6 +132,7 @@ private:
     void parseInteractable(std::istringstream& ss);
     void parseMerchant(std::istringstream& ss);
     void parseAsuka(std::istringstream& ss);
+    void parseSecretDoor(std::istringstream& ss);
     void parseQuestGiver(std::istringstream& ss);
     void parsePisuke(std::istringstream& ss);
     void parseBoss(std::istringstream& ss);
@@ -156,6 +162,7 @@ private:
     std::vector<Block> m_blocks;
     std::vector<Enemy> m_enemies;
     std::vector<Interactable> m_interactables;
+    std::vector<SecretDoor> m_secretDoors;                 // N records: hidden warps into the alien branch
     std::vector<Boss> m_bosses;
     bool m_hasBossArena = false;
     SDL_FRect m_bossArena{0.0f,0.0f,0.0f,0.0f};

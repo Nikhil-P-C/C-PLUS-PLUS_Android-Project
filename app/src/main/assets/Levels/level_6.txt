@@ -29,6 +29,10 @@ E 2700.00 600.00 SHAFTS_WORKER 2550.00 2800.00 110.00
 
 I 300.00 560.00 64.00 208.00 GUIDE Welcome to the Wooden shaft test level. Press E (or tap the bubble) to talk.|Enemies here, shortest attack first: SHAFTS_RAPTOR bite/slash, GIANT_BATS bite/slash, SHAFTS_WORKER slash/projectile.|Stand at different distances and watch which attack rect each one picks.
 
+# HIDDEN WARP to the alien branch (levels 24..27): an unusual-looking segment of wall in the dead end behind the spawn.
+# N x y w h : walk into it to be teleported. The branch brings you back here, standing in it. Move it anywhere (any level) you like.
+N 8.00 576.00 64.00 128.00
+
 C 2900.00 440.00 256.00 256.00 NO_FLAG
 
 X 0.00 0.00 1600.00 720.00 0.00 0.00 false CAVE_SKY

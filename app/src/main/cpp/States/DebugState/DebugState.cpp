@@ -293,7 +293,7 @@ void DebugState::renderPerfPanel(SDL_Renderer* renderer){
 // ---- DEBUG level jump: "<  LVL n  >  GO" at the bottom centre (touch / mouse), or [ ] to pick and J to go ----
 void DebugState::stepJump(int dir){
     if(m_jumpLevel < 0) m_jumpLevel = m_gameState->getLevel();
-    m_jumpLevel = (m_jumpLevel + dir + LAST_LEVEL + 1) % (LAST_LEVEL + 1);   // plain numerical order 0..LAST_LEVEL
+    m_jumpLevel = (m_jumpLevel + dir + ALIEN_LAST_LEVEL + 1) % (ALIEN_LAST_LEVEL + 1);   // plain numerical order 0..27 (24..27 = alien branch)
 }
 
 void DebugState::doJump(){

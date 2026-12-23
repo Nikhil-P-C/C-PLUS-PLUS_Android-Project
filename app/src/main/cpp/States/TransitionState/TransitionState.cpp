@@ -130,7 +130,7 @@ TransitionState::TransitionState(SDL_Renderer *renderer, int level) {
     this->Name = "Transition";
     m_renderer = renderer;
     m_level = level;
-    if(level > LAST_LEVEL)
+    if(level > ALIEN_LAST_LEVEL)          // (24..27 = the hidden alien branch)
         m_level =0;
     m_lastTime = SDL_GetTicks();
 

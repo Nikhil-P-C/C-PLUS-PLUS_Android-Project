@@ -86,6 +86,7 @@ enum class Biome {
     WOODS,
     MOUNTAIN,
     PEAK,
+    ALIEN,      // the hidden alien branch (cursed spaceship)
     COUNT
 };
 
@@ -106,7 +107,7 @@ enum class BossType {
     PLAINS_ANKYLOSAUR,       // mini  - slow armoured: club / stomp / jump by where the player is
     PLAINS_SENTINEL_PARA,    // main  - fast parasaur: slashes, dash, beam, teleport pounce; PARRYABLE
     // Woods
-    WOODS_GUARDIAN,          // mini  - the Guardian (was the Thorn Matriarch): horned beast, thorn eruptions, spore clouds, vine lash
+    WOODS_THORN_MATRIARCH,   // mini  - rooted carnivorous plant: eruptions, spore clouds, vine lash
     WOODS_TREEHORN_ELDER,    // main  - overgrown horned beast: charge, root eruptions, log rolls, seeds
     // Mountain
     MOUNTAIN_CAT_QUEEN,      // mini  - sword claws, high pounce, reactive dodge-dash, bite
@@ -116,6 +117,9 @@ enum class BossType {
     // Hidden
     MERCHANT,                // main  - HIDDEN side boss: slash the shopkeeper three times. A swordswoman; phase 2 = the Timeless Angel.
     //         Defeating it unlocks every shop upgrade at max level (GameState::onMerchantDefeated)
+    // Hidden alien branch (levels 24..27, entered through a secret warp)
+    ALIEN_COMMANDER,         // mini  - the ship's commander: plasma blade, pulse volley, boarding rush, orbital drop, phase step
+    ALIEN_ENSLAVED_ANCESTOR, // main  - FINAL boss of the branch: chain lash, hull quake, shackle slam, cursed ray; phase 2 = cursed orbs, void columns, hull collapse, warp crush
     NONE
 };
 

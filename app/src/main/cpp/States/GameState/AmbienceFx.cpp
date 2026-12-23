@@ -188,6 +188,7 @@ namespace {
         if (n == "THUNDER" || n == "LIGHTNING") return AMB_THUNDER;
         if (n == "STORM")                       return AMB_STORM;
         if (n == "AURORA" || n == "AURORAS" || n == "BOREALIS" || n == "AURORABOREALIS" || n == "NORTHERNLIGHTS") return AMB_AURORA;
+        if (n == "CURSE" || n == "CURSED")      return AMB_CURSE;
         if (n == "SUNFLARE" || n == "SUN" || n == "LENSFLARE" || n == "FLARE") return AMB_SUNFLARE;
         return 0;
     }
@@ -1140,6 +1141,56 @@ void AmbienceFx::renderBack(SDL_Renderer* renderer) {
 void AmbienceFx::renderFront(SDL_Renderer* renderer) {
     if (!m_ready) return;
     renderLayer(renderer, true);
+    if (m_mask & AMB_CURSE) renderCurse(renderer);
+}
+
+// Z CURSE: the hidden alien ship. A red-violet tint that breathes, a dark vignette pressing in from the edges, a slow dim scan band
+// and, a few times a minute, a short burst of glitch bars. Plain quads, no textures.
+void AmbienceFx::renderCurse(SDL_Renderer* renderer) {
+    const View v = getView();
+    const float t = (float)SDL_GetTicks() * 0.001f;
+    SDL_BlendMode prev = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(renderer, &prev);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+
+    const float pulse = 0.5f + 0.5f * std::sin(t * 0.9f);
+    SDL_SetRenderDrawColorFloat(renderer, 0.45f, 0.02f, 0.28f, 0.09f + 0.06f * pulse);
+    const SDL_FRect full{0.0f, 0.0f, v.w, v.h};
+    SDL_RenderFillRect(renderer, &full);
+
+    // vignette: each edge fades from dark (outside) to clear (inside)
+    auto band = [&](float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float a0, float a1) {
+        const SDL_FColor c0{0.06f, 0.0f, 0.08f, a0}, c1{0.06f, 0.0f, 0.08f, a1};
+        const SDL_Vertex vt[4] = {{{x0, y0}, c0, {0, 0}}, {{x1, y1}, c1, {0, 0}}, {{x2, y2}, c1, {0, 0}}, {{x3, y3}, c0, {0, 0}}};
+        const int idx[6] = {0, 1, 2, 0, 2, 3};
+        SDL_RenderGeometry(renderer, nullptr, vt, 4, idx, 6);
+    };
+    const float edge = 190.0f, aEdge = 0.50f + 0.10f * pulse;
+    band(0, 0, edge, 0, edge, v.h, 0, v.h, aEdge, 0.0f);                 // left
+    band(v.w, 0, v.w - edge, 0, v.w - edge, v.h, v.w, v.h, aEdge, 0.0f); // right
+    band(0, 0, 0, edge * 0.7f, v.w, edge * 0.7f, v.w, 0, aEdge, 0.0f);   // top
+    band(0, v.h, 0, v.h - edge * 0.7f, v.w, v.h - edge * 0.7f, v.w, v.h, aEdge, 0.0f);   // bottom
+
+    // slow scan band drifting down
+    const float sy = std::fmod(t * 60.0f, v.h + 200.0f) - 100.0f;
+    SDL_SetRenderDrawColorFloat(renderer, 0.8f, 0.3f, 0.9f, 0.035f);
+    const SDL_FRect scan{0.0f, sy, v.w, 70.0f};
+    SDL_RenderFillRect(renderer, &scan);
+
+    // glitch: ~0.15 s out of every 7 s, a few thin bars
+    const float ph = std::fmod(t, 7.0f);
+    if (ph > 6.85f) {
+        const int seed = (int)(t * 20.0f);
+        for (int i = 0; i < 4; ++i) {
+            const float gy = std::fmod((float)((seed * 7919 + i * 104729) % 1000) / 1000.0f * v.h, v.h);
+            const float gh = 4.0f + (float)((seed + i * 13) % 5) * 5.0f;
+            const float gx = (float)((seed * 31 + i * 17) % 200) - 100.0f;
+            SDL_SetRenderDrawColorFloat(renderer, i % 2 ? 1.0f : 0.3f, i % 2 ? 0.2f : 0.1f, 0.9f, 0.12f);
+            const SDL_FRect g{gx, gy, v.w, gh};
+            SDL_RenderFillRect(renderer, &g);
+        }
+    }
+    SDL_SetRenderDrawBlendMode(renderer, prev);
 }
 
 // ---------------------------------------------------------------------------------------------

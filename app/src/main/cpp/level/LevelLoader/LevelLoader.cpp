@@ -62,6 +62,9 @@ void LevelLoader::parseLine(const std::string& line) {
         case 'Q':
             parseQuestGiver(stream);
             break;
+        case 'N':
+            parseSecretDoor(stream);
+            break;
         case 'J':
             parsePisuke(stream);
             break;
@@ -389,6 +392,19 @@ void LevelLoader::parseAsuka(std::istringstream& ss) {
     m_interactables.back().isAsuka = true;
 }
 
+// N x y w h
+//   Hidden warp to the alien branch (levels 24..27). Draw it where an unusual-looking segment of wall / ground should be;
+//   walking into it teleports the player. The branch returns him to this spot when its final boss is dead.
+void LevelLoader::parseSecretDoor(std::istringstream& ss) {
+    SecretDoor d;
+    ss >> d.x >> d.y >> d.w >> d.h;
+    if(ss.fail()){
+        LOGE("Malformed secret door (N) line: needs x y w h");
+        return;
+    }
+    m_secretDoors.push_back(d);
+}
+
 // Q x y [w h]
 //   Oreomon & Noobeta, the side-quest givers (same trigger-area convention as V / U / I lines, default 64 x 208).
 void LevelLoader::parseQuestGiver(std::istringstream& ss) {
@@ -625,6 +641,7 @@ void LevelLoader::loadLevel(int level) {
     m_darkRooms.clear();
     m_enemies.clear();
     m_interactables.clear();
+    m_secretDoors.clear();
     m_bosses.clear();
     m_hasBossArena = false;
     m_ambient = LevelAmbient{};

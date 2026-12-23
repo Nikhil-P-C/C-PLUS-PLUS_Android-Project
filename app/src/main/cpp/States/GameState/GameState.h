@@ -229,6 +229,8 @@ public:
     // DEBUG ONLY: leave this level for `level` right now (same overlay pop + transition as finishing the level).
     // Only call it from the in-game overlay stack [HUD, input, DebugState] (see DebugState / TransitionState).
     void debugJumpToLevel(int level);
+    void updateSecretDoors();                       // hidden warp (N record): walking into it teleports to the alien branch
+    void renderSecretDoors(SDL_Renderer* renderer); // the unusual-looking wall / ground segment
     void triggerCheckpoint();
     bool tryHeal(unsigned int now);
     void tryBeam(float dt);
@@ -447,5 +449,7 @@ private:
     bool m_isCompleted=false;
     bool m_transitioning=false;
     bool m_levelTransitioning =false;
+    bool m_secretArmed = false;                     // a warp only fires after the player has stood outside it (spawning on one does not)
+    bool m_spawnOverridden = false;                 // coming back from the alien branch: spawn next to the warp, not at the S line
 
 };
