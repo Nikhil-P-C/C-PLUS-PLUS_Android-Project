@@ -40,7 +40,7 @@ struct BlockTile{
 };
 class BlockBuilder{
 public:
-    void render(SDL_Renderer* renderer);
+    void render(SDL_Renderer* renderer, SDL_Texture* texture);
 
     void init(std::vector<Block>& blocks,int tileSize,float scale);
 

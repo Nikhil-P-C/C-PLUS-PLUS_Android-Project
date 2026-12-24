@@ -104,6 +104,7 @@ set(MYAPP_SOURCES
 
         level/GroundShapeBuilder.cpp
         level/BlockShapeBuilder.cpp
+        level/ArtKit.cpp
         level/Decor.cpp
         level/Fruits.cpp
         level/Traps.cpp

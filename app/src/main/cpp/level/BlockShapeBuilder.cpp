@@ -89,10 +89,9 @@ void BlockBuilder::buildStrip(const Block& block, float tilePx, int tileSize) {
     place(lastCapStart, tilePx, SpriteCollection::getBlockPartSrc(sprite, variant, 2, (float)tileSize));
 }
 
-void BlockBuilder::render(SDL_Renderer *renderer) {
+void BlockBuilder::render(SDL_Renderer *renderer, SDL_Texture* texture) {
     int camX = (int)std::round(Camera::getInstance().getCamera().x);
     int camY = (int)std::round(Camera::getInstance().getCamera().y);
-    SDL_Texture* texture =Engine::Get().getAssetManager().getTexture(TextureType::TILESET_SPRITE);
     if(!texture)
         return;
     const Cull::View view = Cull::world();

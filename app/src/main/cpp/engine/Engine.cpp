@@ -13,6 +13,7 @@
 #include "States/InputOverlayState/GamepadOverlay.h"
 #include "engine/InputAutoDetect.h"
 #include "utils/PerfStats.h"
+#include "level/ArtKit.h"
 
 void Engine::run(){
     m_assetManager.init(m_renderer,m_mixer);
@@ -105,6 +106,8 @@ void Engine::run(){
 
                 // gamepads must be opened before SDL delivers their input, do it here so it works in menus too
                 handleGamepadHotplug(m_event);
+                // the OLD / NEW / SPLIT art switch: its own presses never reach the game
+                if(ArtCompare::get().handleEvent(m_renderer, m_event)) continue;
                 // switch the control scheme (and the on-screen overlay) to whatever device just sent input,
                 // before the event is dispatched so the very first press already reaches the right overlay
                 autoDetectInput(m_event);
@@ -176,7 +179,16 @@ Engine::Engine(){
         GameData::getInstance().setControlType(InputAutoDetect::guessInitial());
     if (!TTF_Init())
         LOGI("failed ttf:%s", SDL_GetError());
+#ifdef _WIN32
+    // Some Vulkan drivers hang when a window exactly covers the screen and gets
+    // switched to exclusive fullscreen. One extra pixel of height avoids that match.
+    SDL_Rect screen{0, 0, 1280, 720};                       // fallback if the query fails
+    SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &screen);
+    m_window = SDL_CreateWindow("Dino", screen.w, screen.h + 1, SDL_WINDOW_BORDERLESS );
+    if (m_window) SDL_SetWindowPosition(m_window, screen.x, screen.y);
+#else
     m_window = SDL_CreateWindow("Dino", 0, 0, SDL_WINDOW_FULLSCREEN);
+#endif
     if (!m_window) {
         LOGE("Window creation failed: %s", SDL_GetError());
     }
@@ -198,6 +210,7 @@ Engine::Engine(){
         m_renderer = SDL_CreateRenderer(m_window, "opengles2");
         LOGI("gpu renderer creation failed");
     }
+
     else {
         LOGI("gpu renderer succeeded");
         LOGI("GPU backend: %s", SDL_GetGPUDeviceDriver(device));

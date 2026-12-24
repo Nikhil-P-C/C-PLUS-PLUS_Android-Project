@@ -3,6 +3,7 @@
 //
 
 #pragma once
+#include "level/ArtKit.h"
 #include <SDL3/SDL.h>
 
 #include <SDL3_ttf/SDL_ttf.h>
@@ -134,7 +135,7 @@ public:
         SDL_SetTextureAlphaMod(m_playerTexture,255);
         SDL_RemoveEventWatch(HandleBackgroundEvents, this);
     }
-    void buildWallTiles();
+    void buildWallTiles(std::vector<PrecomputedWallTile>& out, bool newAtlas);
     bool hasWallAbove(float x,float y);
     bool hasWallBelow(float x,float y);
     bool hasWallRight(float x,float y);
@@ -300,6 +301,8 @@ private:
     SDL_Texture* m_redSkin           = nullptr;
     SDL_Texture* m_greenSkin         = nullptr;
     SDL_Texture* m_tileset           = nullptr;
+    std::vector<PrecomputedWallTile> m_newWallTiles;     // same room border, mapped for the new atlas
+    ArtKit::View artView(float camX, float camY) const;
     SDL_Texture* m_backGround        = nullptr;
     TTF_Font*    m_font              = nullptr;
 
