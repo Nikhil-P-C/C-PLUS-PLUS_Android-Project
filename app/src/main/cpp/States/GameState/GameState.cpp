@@ -91,24 +91,12 @@ void GameState::render(SDL_Renderer* renderer)  {
     // once to the whole group (see PostProcessor::beginBloomGroup).
     Engine::Get().getPostProcessor().beginBloomGroup(m_renderer);
 
-    // OLD / NEW / SPLIT art. Geometry, collision, actors and lighting are shared; only the art differs.
+    // Levels with a kit draw the new art; level 0 and the alien branch (24-27) have none and keep theirs.
     const ArtKit& kit = ArtKit::get();
-    const ArtCompare& compare = ArtCompare::get();
-    const ArtCompare::Mode artMode = kit.available() ? compare.mode() : ArtCompare::Mode::OLD;
+    const bool newArt = kit.available();
     const ArtKit::View kitView = artView((float)camX, (float)camY);
-    auto eachArt = [&](auto&& draw){
-        if(artMode != ArtCompare::Mode::SPLIT){ draw(artMode == ArtCompare::Mode::NEW); return; }
-        const int split = (int)compare.splitX();
-        const SDL_Rect left{0, 0, split, 720}, right{split, 0, 1600 - split, 720};
-        SDL_SetRenderClipRect(renderer, &left);  draw(false);
-        SDL_SetRenderClipRect(renderer, &right); draw(true);
-        SDL_SetRenderClipRect(renderer, nullptr);
-    };
-
-    eachArt([&](bool isNew){
-        if(isNew) kit.draw(renderer, ArtKit::Pass::BACK, kitView);
-        else m_backgroundBuilder.render(m_renderer);
-    });
+    if(newArt) kit.draw(renderer, ArtKit::Pass::BACK, kitView);
+    else m_backgroundBuilder.render(m_renderer);
     m_ambientParticles.renderBack(m_renderer);
     m_ambience.renderBack(m_renderer);
 
@@ -116,125 +104,123 @@ void GameState::render(SDL_Renderer* renderer)  {
     const Cull::View view = Cull::world();
     const float tilePx = TILE_SIZE * SCALE;
 
-    eachArt([&](bool isNew){
-        SDL_Texture* tileset = isNew ? kit.terrain() : m_tileset;
-        for(const auto& tile : (isNew ? m_newWallTiles : m_wallTiles))
-        {
-            if(!Cull::hit(view, tile.x, tile.y, tilePx, tilePx)) continue;
-            SDL_FRect dst = {
-                    tile.x - (float)camX,
-                    tile.y - (float)camY,
-                    TILE_SIZE * SCALE, TILE_SIZE * SCALE};
+    SDL_Texture* tileset = newArt ? kit.terrain() : m_tileset;
+    for(const auto& tile : (m_wallTiles))
+    {
+        if(!Cull::hit(view, tile.x, tile.y, tilePx, tilePx)) continue;
+        SDL_FRect dst = {
+                tile.x - (float)camX,
+                tile.y - (float)camY,
+                TILE_SIZE * SCALE, TILE_SIZE * SCALE};
 
-            if (tile.flip) {
-                SDL_RenderTextureRotated(renderer, tileset, &tile.src, &dst, 0.0f, nullptr, SDL_FLIP_HORIZONTAL_AND_VERTICAL);
-            } else {
-                SDL_RenderTexture(renderer, tileset, &tile.src, &dst);
-            }
+        if (tile.flip) {
+            SDL_RenderTextureRotated(renderer, tileset, &tile.src, &dst, 0.0f, nullptr, SDL_FLIP_HORIZONTAL_AND_VERTICAL);
+        } else {
+            SDL_RenderTexture(renderer, tileset, &tile.src, &dst);
         }
+    }
 
-        for(auto const& tile:m_wallShape.tiles){
-            if(!Cull::hit(view, tile.x, tile.y, tile.w, tile.h)) continue;
-            SDL_FRect src = tile.src;
-            SDL_FRect dst{tile.x-(float)camX,tile.y-(float)camY,tile.w,tile.h};
-            SDL_RenderTexture(renderer,tileset,&src,&dst);
+    for(auto const& tile:m_wallShape.tiles){
+        if(!Cull::hit(view, tile.x, tile.y, tile.w, tile.h)) continue;
+        SDL_FRect src = tile.src;
+        SDL_FRect dst{tile.x-(float)camX,tile.y-(float)camY,tile.w,tile.h};
+        SDL_RenderTexture(renderer,tileset,&src,&dst);
+    }
+
+    if(newArt) kit.draw(renderer, ArtKit::Pass::FLOOR, kitView);   // painted floor over the ground tiles
+
+    for(const auto& platform : m_platforms){
+        int tileSize =TILE_SIZE;
+
+        const int platformWidth = (int)platform.w;
+        const int platformHeight = (int)platform.h;
+
+        int widthTiles = platformWidth / tileSize;
+        int heightTiles = platformHeight / tileSize;
+
+        // camera culling: skip the platform, then walk only the tile columns / rows that touch the screen.
+        // (left / right / top / bottom below still use the REAL tile index, so the edge art is unchanged)
+        if(widthTiles <= 0 || heightTiles <= 0) continue;
+        // decorations reach past the collision box, so cull with a margin
+        if(!Cull::hit(view, platform.x - 160.0f, platform.y - 200.0f, widthTiles * tilePx + 320.0f, heightTiles * tilePx + 400.0f)) continue;
+        if(newArt && heightTiles == 1){
+            const int pieceType = platform.platformType == SpriteType::WOODEN_PLATFORM ? 0
+                                                                                       : platform.platformType == SpriteType::STONE_PLATFORM  ? 1
+                                                                                                                                              : platform.platformType == SpriteType::GOLD_PLATFORM   ? 2 : -1;
+            if(ArtKit::get().drawPlatform(renderer, pieceType, platformWidth, platform.x - camX, platform.y - camY)) continue;
         }
+        if(!Cull::hit(view, platform.x, platform.y, widthTiles * tilePx, heightTiles * tilePx)) continue;
+        const int firstX = std::clamp((int)std::floor((view.x - platform.x) / tilePx), 0, widthTiles - 1);
+        const int lastX  = std::clamp((int)std::floor((view.x + view.w - platform.x) / tilePx), 0, widthTiles - 1);
+        const int firstY = std::clamp((int)std::floor((view.y - platform.y) / tilePx), 0, heightTiles - 1);
+        const int lastY  = std::clamp((int)std::floor((view.y + view.h - platform.y) / tilePx), 0, heightTiles - 1);
 
-        if(isNew) kit.draw(renderer, ArtKit::Pass::FLOOR, kitView);   // painted floor over the ground tiles
+        for (int y = firstY; y <= lastY; y++) {
+            for (int x = firstX; x <= lastX; x++) {
 
-        for(const auto& platform : m_platforms){
-            int tileSize =TILE_SIZE;
+                SDL_FRect src;
 
-            const int platformWidth = (int)platform.w;
-            const int platformHeight = (int)platform.h;
+                bool left = (x == 0);
+                bool right = (x == widthTiles - 1);
+                bool top = (y == 0);
+                bool bottom = (y == heightTiles - 1);
 
-            int widthTiles = platformWidth / tileSize;
-            int heightTiles = platformHeight / tileSize;
+                if(heightTiles ==1){
 
-            // camera culling: skip the platform, then walk only the tile columns / rows that touch the screen.
-            // (left / right / top / bottom below still use the REAL tile index, so the edge art is unchanged)
-            if(widthTiles <= 0 || heightTiles <= 0) continue;
-            // decorations reach past the collision box, so cull with a margin
-            if(!Cull::hit(view, platform.x - 160.0f, platform.y - 200.0f, widthTiles * tilePx + 320.0f, heightTiles * tilePx + 400.0f)) continue;
-            if(isNew && heightTiles == 1){
-                const int pieceType = platform.platformType == SpriteType::WOODEN_PLATFORM ? 0
-                                                                                           : platform.platformType == SpriteType::STONE_PLATFORM  ? 1
-                                                                                                                                                  : platform.platformType == SpriteType::GOLD_PLATFORM   ? 2 : -1;
-                if(ArtKit::get().drawPlatform(renderer, pieceType, platformWidth, platform.x - camX, platform.y - camY)) continue;
-            }
-            if(!Cull::hit(view, platform.x, platform.y, widthTiles * tilePx, heightTiles * tilePx)) continue;
-            const int firstX = std::clamp((int)std::floor((view.x - platform.x) / tilePx), 0, widthTiles - 1);
-            const int lastX  = std::clamp((int)std::floor((view.x + view.w - platform.x) / tilePx), 0, widthTiles - 1);
-            const int firstY = std::clamp((int)std::floor((view.y - platform.y) / tilePx), 0, heightTiles - 1);
-            const int lastY  = std::clamp((int)std::floor((view.y + view.h - platform.y) / tilePx), 0, heightTiles - 1);
+                    if(platform.platformType == SpriteType::GOLD_PLATFORM){
 
-            for (int y = firstY; y <= lastY; y++) {
-                for (int x = firstX; x <= lastX; x++) {
+                        if (left) src = {SpriteCollection::goldPlatform.x, 0.00f, TILE_SIZE, TILE_SIZE};
 
-                    SDL_FRect src;
+                        else if (right)
+                            src = {SpriteCollection::goldPlatform.x + 32.00f, 0.00f, TILE_SIZE,
+                                   TILE_SIZE};
 
-                    bool left = (x == 0);
-                    bool right = (x == widthTiles - 1);
-                    bool top = (y == 0);
-                    bool bottom = (y == heightTiles - 1);
+                        else
+                            src = {SpriteCollection::goldPlatform.x + TILE_SIZE, 0.00f, TILE_SIZE,
+                                   TILE_SIZE};
+                    }
 
-                    if(heightTiles ==1){
+                    else if(platform.platformType == SpriteType::WOODEN_PLATFORM){
+                        if (left) src = {SpriteCollection::woodenPlatform.x,
+                                         SpriteCollection::woodenPlatform.y, TILE_SIZE, TILE_SIZE};
 
-                        if(platform.platformType == SpriteType::GOLD_PLATFORM){
+                        else if (right)
+                            src = {SpriteCollection::woodenPlatform.x + 32.00f,
+                                   SpriteCollection::woodenPlatform.y, TILE_SIZE,TILE_SIZE};
 
-                            if (left) src = {SpriteCollection::goldPlatform.x, 0.00f, TILE_SIZE, TILE_SIZE};
-
-                            else if (right)
-                                src = {SpriteCollection::goldPlatform.x + 32.00f, 0.00f, TILE_SIZE,
-                                       TILE_SIZE};
-
-                            else
-                                src = {SpriteCollection::goldPlatform.x + TILE_SIZE, 0.00f, TILE_SIZE,
-                                       TILE_SIZE};
-                        }
-
-                        else if(platform.platformType == SpriteType::WOODEN_PLATFORM){
-                            if (left) src = {SpriteCollection::woodenPlatform.x,
-                                             SpriteCollection::woodenPlatform.y, TILE_SIZE, TILE_SIZE};
-
-                            else if (right)
-                                src = {SpriteCollection::woodenPlatform.x + 32.00f,
-                                       SpriteCollection::woodenPlatform.y, TILE_SIZE,TILE_SIZE};
-
-                            else
-                                src = {SpriteCollection::woodenPlatform.x + TILE_SIZE,
-                                       SpriteCollection::woodenPlatform.y, TILE_SIZE,
-                                       TILE_SIZE};
-
-                        }
-
-                        else if(platform.platformType == SpriteType::STONE_PLATFORM) {
-                            if (left) src = {SpriteCollection::stonePlatform.x,
-                                             SpriteCollection::stonePlatform.y, TILE_SIZE, TILE_SIZE};
-
-                            else if (right)
-                                src = {SpriteCollection::stonePlatform.x + 32.00f,
-                                       SpriteCollection::stonePlatform.y, TILE_SIZE,TILE_SIZE};
-
-                            else
-                                src = {SpriteCollection::stonePlatform.x + TILE_SIZE,
-                                       SpriteCollection::stonePlatform.y, TILE_SIZE,
-                                       TILE_SIZE};
-                        }
+                        else
+                            src = {SpriteCollection::woodenPlatform.x + TILE_SIZE,
+                                   SpriteCollection::woodenPlatform.y, TILE_SIZE,
+                                   TILE_SIZE};
 
                     }
 
-                    SDL_FRect dst = {(platform.x+x* (TILE_SIZE * SCALE)) - camX,
-                                     ( platform.y+y * (TILE_SIZE * SCALE)) - camY,
-                                     TILE_SIZE * SCALE, TILE_SIZE * SCALE};
+                    else if(platform.platformType == SpriteType::STONE_PLATFORM) {
+                        if (left) src = {SpriteCollection::stonePlatform.x,
+                                         SpriteCollection::stonePlatform.y, TILE_SIZE, TILE_SIZE};
 
-                    SDL_RenderTexture(renderer, tileset, &src, &dst);
+                        else if (right)
+                            src = {SpriteCollection::stonePlatform.x + 32.00f,
+                                   SpriteCollection::stonePlatform.y, TILE_SIZE,TILE_SIZE};
+
+                        else
+                            src = {SpriteCollection::stonePlatform.x + TILE_SIZE,
+                                   SpriteCollection::stonePlatform.y, TILE_SIZE,
+                                   TILE_SIZE};
+                    }
+
                 }
 
+                SDL_FRect dst = {(platform.x+x* (TILE_SIZE * SCALE)) - camX,
+                                 ( platform.y+y * (TILE_SIZE * SCALE)) - camY,
+                                 TILE_SIZE * SCALE, TILE_SIZE * SCALE};
+
+                SDL_RenderTexture(renderer, tileset, &src, &dst);
             }
 
         }
-    });
+
+    }
     // boss levels: the exit flag only exists once the boss is dead
     if(!m_bossBuilder.hasLivingBoss() &&
        Cull::hit(view, m_checkPoint.x, m_checkPoint.y, m_checkPoint.w, m_checkPoint.h)){   // camera culling
@@ -338,9 +324,7 @@ void GameState::render(SDL_Renderer* renderer)  {
     if(!m_isDead) SDL_RenderTexture(renderer,m_playerNameTextue, nullptr,&playerNameDst);
 
 
-    eachArt([&](bool isNew){
-        m_blockBuilder.render(m_renderer, isNew ? kit.terrain() : m_tileset);
-    });
+    m_blockBuilder.render(m_renderer, newArt ? kit.terrain() : m_tileset);
 
     // Group 2: foreground only, drawn after the player/blocks so it composites on top of them.
     Engine::Get().getPostProcessor().beginBloomGroup(m_renderer);
@@ -431,10 +415,8 @@ void GameState::render(SDL_Renderer* renderer)  {
 
     m_fxParticles.render(m_renderer);   // hit sparks / flashes (additive, glow via this bloom group)
 
-    eachArt([&](bool isNew){
-        if(isNew) kit.draw(renderer, ArtKit::Pass::FRONT, kitView);
-        else m_foregroundBuilder.render(m_renderer);
-    });
+    if(newArt) kit.draw(renderer, ArtKit::Pass::FRONT, kitView);
+    else m_foregroundBuilder.render(m_renderer);
     m_ambientParticles.renderFront(m_renderer);
     m_ambience.renderFront(m_renderer);
     Engine::Get().getPostProcessor().endBloomGroup(m_renderer);
@@ -483,7 +465,6 @@ void GameState::render(SDL_Renderer* renderer)  {
         SDL_RenderFillRect(renderer, &full);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
     }
-    ArtCompare::get().drawOverlay(renderer, kit.name(), kit.available());
 }
 
 ArtKit::View GameState::artView(float camX, float camY) const {
@@ -493,10 +474,17 @@ ArtKit::View GameState::artView(float camX, float camY) const {
     v.camX = camX;
     v.camY = camY;
     v.centerCamX = world.x + (world.w - 1600.0f) * 0.5f;
+    // Boss levels: compose the art around the ARENA, so the locked fight camera sees it dead centre.
+    if(!m_bosses.empty() && m_bosses[0].hasArena){
+        const SDL_FRect& arena = m_bosses[0].arena;
+        v.centerCamX = std::clamp(arena.x + (arena.w - 1600.0f) * 0.5f,
+                                  world.x, std::max(world.x, world.x + world.w - 1600.0f));
+    }
     v.lowestCamY = std::max(world.y, world.y + world.h + tile - 720.0f);   // same clamp as the follow camera
     v.floorY = !m_grounds.empty() ? m_grounds.front().y
                                   : world.y + std::ceil(world.h / tile) * tile - tile;   // bottom row of the room border
     v.alternate = m_level == 22 || (m_level == 18 && !m_bosses.empty() && m_bosses[0].phase == BossPhase::PHASE_2);
+    v.boss = !m_bosses.empty();
     v.climbs = m_level == 23;
     return v;
 }
@@ -651,6 +639,9 @@ void GameState::update(float dt){
         m_interactableBuilder.setPisukeGuarded(guarded);
         break;
     }
+    m_decorBuilder.setPlayer(SDL_FRect{m_player.x, m_player.y, m_player.w, m_player.h});
+    for(int i = 0; i < (int)m_decorBuilder.decor().size(); ++i)     // a smashed monument has nothing left to say
+        if(m_decorBuilder.decor()[i].monument && m_decorBuilder.decor()[i].broken) m_interactableBuilder.removeRelic(i);
     if(InputDispatcher::getInstance().consumeInteract()) m_interactableBuilder.interact();
     if(m_interactableBuilder.consumeShopRequest()){ openShop(); return; }   // the merchant: shop screen, game paused under it
     m_interactableBuilder.update(dt, SDL_FRect{m_player.x, m_player.y, m_player.w, m_player.h});
@@ -2267,6 +2258,7 @@ void GameState::setLevel(int level) {
     m_blockBuilder.init(m_blocks,TILE_SIZE,SCALE);
     m_fruitBuilder.init(m_fruits);
     m_trapBuilder.init(m_traps);
+    ArtKit::get().setLevel(m_renderer, level);   // level art; decor picks its relic pack from it
     {   // decor art follows the level set: the level's 'O SET' line, else guessed from the background
         DecorSet set = m_levelLoader.getDecorSet();
         if(set == DecorSet::AUTO){
@@ -2286,6 +2278,12 @@ void GameState::setLevel(int level) {
     m_bossWasAlive = m_bossBuilder.hasLivingBoss();
     PlayerDetail::getInstance().onLevelLoaded(m_level);     // re-arms the last-stand buff, fails the Pisuke quest if you passed his level
     m_interactableBuilder.init(m_levelLoader.getInteractables(), m_level);
+    for(int i = 0; i < (int)m_decorBuilder.decor().size(); ++i){     // monuments share the sign / NPC dialog bubble
+        const Decor& d = m_decorBuilder.decor()[i];
+        if(!d.monument) continue;
+        m_interactableBuilder.addRelic(i, DecorBuilder::reach(d), d.speaker.empty() ? "RELIC" : d.speaker,
+                                       d.lines.empty() ? std::vector<std::string>{"The carving hums faintly."} : d.lines);
+    }
     GroundShapeBuilder builder;
     m_wallShape = builder.build(m_grounds,TILE_SIZE,(int)SCALE);
     m_backgroundBuilder.init(m_backgroundElements);
@@ -2318,9 +2316,7 @@ void GameState::setLevel(int level) {
         }
     }
 
-    buildWallTiles(m_wallTiles, false);
-    buildWallTiles(m_newWallTiles, true);
-    ArtKit::get().setLevel(m_renderer, level);   // new art of this level, loaded next to the old one
+    buildWallTiles();
 
 }
 
@@ -2610,8 +2606,8 @@ void GameState::renderBossName(SDL_Renderer* renderer) {
     SDL_RenderTexture(renderer, m_bossNameTexture, nullptr, &dst);
 }
 
-void GameState::buildWallTiles(std::vector<PrecomputedWallTile>& out, bool newAtlas) {
-    out.clear();
+void GameState::buildWallTiles() {
+    m_wallTiles.clear();
 
     for(const auto& level : m_levelWalls)
     {
@@ -2640,8 +2636,7 @@ void GameState::buildWallTiles(std::vector<PrecomputedWallTile>& out, bool newAt
                     CurrentSpriteValue =SpriteCollection::mossWall;
                     CurrentEdgeSpriteValue =SpriteCollection::mossWallEdges;
                 }
-                else if(newAtlas && level.spriteType == SpriteType::WOODEN_SHAFT_WALL) {
-                    // only for the new atlas: the old view keeps drawing exactly what it always drew
+                else if(level.spriteType == SpriteType::WOODEN_SHAFT_WALL) {
                     CurrentSpriteValue =SpriteCollection::woodenShaftWall;
                     CurrentEdgeSpriteValue =SpriteCollection::woodenShaftWallEdges;
                 }
@@ -2706,10 +2701,10 @@ void GameState::buildWallTiles(std::vector<PrecomputedWallTile>& out, bool newAt
                 // plain, and pure-interior tiles (all four flags false) are
                 // never drawn at all — so we simply don't cache an entry for them.
                 if ((top || bottom || left || right) && !edge) {
-                    out.push_back({src, x, y, /*flip=*/true});
+                    m_wallTiles.push_back({src, x, y, /*flip=*/true});
                 }
                 else if ((top || bottom) && (left || right) && edge) {
-                    out.push_back({src, x, y, /*flip=*/false});
+                    m_wallTiles.push_back({src, x, y, /*flip=*/false});
                 }
             }
         }

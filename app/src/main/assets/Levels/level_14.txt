@@ -61,3 +61,17 @@ L 2800 436 440 255 170 90 1.0 0.1 1
 L 3500 386 440 140 190 255 1.0 0.35 1
 
 O SET STONE_CAVE
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 11 SAY SEALED_GATE Sealed from the other side.
+O 609 456 3
+O 779 576 2
+O 936 576 10 FLIP SAY PROCESSION They walked in single file, and carried no torches.
+O 1117 576 6
+O 1178 336 1 FLIP
+O 1249 576 7 FLIP
+O 1400 576 9 SAY VIGIL The stone keeps watch for something that has not returned.
+O 1593 456 8 FLIP
+O 1926 576 12 SAY THREE_SCARS Three marks. Whatever made them was not hunting for food.
+O 1964 356 2
+O 2321 576 4 FLIP
+O 2407 576 5 FLIP

@@ -279,7 +279,8 @@ void LevelLoader::parseForeGround(std::istringstream &ss) {
     m_foreGroundElements.emplace_back(x,y,w,h,parallaxFactorX,parallaxFactorY,isAnimated,type);
 }
 
-// O x y variant [FLIP]   |   O SET <level set>
+// O x y variant [FLIP] [BREAKABLE|UNBREAKABLE]   |   O SET <level set>
+// variant 1-8 = props (breakable by default), 9-12 = monuments (interactable, unbreakable by default)
 void LevelLoader::parseDecor(std::istringstream& ss) {
     std::string first;
     if(!(ss >> first)) return;
@@ -293,12 +294,28 @@ void LevelLoader::parseDecor(std::istringstream& ss) {
     int variant = 0;
     std::istringstream xs(first);
     if(!(xs >> d.x) || !(ss >> d.y >> variant) || variant < 1 || variant > DECOR_VARIANTS){
-        LOGE("Malformed decor line (O x y 1..4 [FLIP])");
+        LOGE("Malformed decor line (O x y 1..12 [FLIP] [BREAKABLE|UNBREAKABLE])");
         return;
     }
     d.variant = variant - 1;
     std::string option;
-    d.flip = static_cast<bool>(ss >> option) && option == "FLIP";
+    while(ss >> option){
+        if(option == "FLIP") d.flip = true;
+        else if(option == "BREAKABLE") d.breakOverride = 1;
+        else if(option == "UNBREAKABLE") d.breakOverride = 0;
+        else if(option == "SAY"){                    // the rest of the line: SPEAKER page one|page two
+            ss >> d.speaker;
+            std::string rest, piece;
+            std::getline(ss, rest);
+            std::istringstream pages(rest);
+            while(std::getline(pages, piece, '|')){
+                const size_t a = piece.find_first_not_of(" \t\r"), b = piece.find_last_not_of(" \t\r");
+                if(a != std::string::npos) d.lines.push_back(piece.substr(a, b - a + 1));
+            }
+            break;
+        }
+        else LOGE("Unknown decor option: %s", option.c_str());
+    }
     m_decor.push_back(d);
 }
 

@@ -61,3 +61,15 @@ L 2800 436 440 255 200 120 1.0 0.1 1
 L 3500 386 440 255 170 90 1.0 0.35 1
 
 O SET WOODEN_SHAFT
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 11 SAY HOIST_LOCK The great lift was locked from above.|Nobody came back down to open it.
+O 634 456 7 FLIP
+O 936 576 9 SAY FIRST_TRACK A single footprint, saved in stone.|Every road started like this.
+O 1178 336 2
+O 1179 576 8
+O 1400 576 10 SAY OLD_SAIL The land swallowed the giant, but not its sail.
+O 1926 576 12 FLIP SAY WEIGHT A jawbone, hung to balance the old hoist.
+O 2234 576 4 FLIP
+O 2319 576 6
+O 2415 576 5
+O 2503 576 3 FLIP

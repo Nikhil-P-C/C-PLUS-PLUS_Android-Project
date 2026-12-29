@@ -52,3 +52,16 @@ L 1850 300 440 255 170 90 1.0 0.35 1
 L 2500 500 440 255 200 120 1.0 0.1 1
 L 3030 450 440 255 170 90 1.0 0.35 1
 Z WIND=-0.7 GUST=0.8
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 463 640 12 SAY WEIGHT A jawbone, hung to balance the old hoist.
+O 690 616 1 FLIP
+O 861 616 7 FLIP
+O 960 616 4 FLIP
+O 1173 616 11 FLIP SAY HOIST_LOCK The great lift was locked from above.|Nobody came back down to open it.
+O 1515 616 5
+O 1724 616 3 FLIP
+O 1863 616 9 FLIP SAY FIRST_TRACK A single footprint, saved in stone.|Every road started like this.
+O 2058 616 6
+O 2188 616 2
+O 2391 616 8 FLIP
+O 2633 616 10 FLIP SAY OLD_SAIL The land swallowed the giant, but not its sail.

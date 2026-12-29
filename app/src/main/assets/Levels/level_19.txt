@@ -52,3 +52,13 @@ L 2800 372 380 255 220 140 0.8 0.2 0
 L 3500 372 380 255 220 140 0.8 0.2 0
 
 O SET WOODS
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 10 FLIP SAY SPLIT_SUN One sun, broken in two.|The carver never said which half was ours.
+O 936 576 12 SAY DAWN_SPIRE Face the first light before you go on.
+O 1178 336 8
+O 1184 576 1
+O 1400 576 9 FLIP SAY ROOTS The oldest trees were saplings when this stone was raised.|They remember who walked here.
+O 1926 576 11 FLIP SAY SAILBACK Great sail-backed beasts once crossed this land.|Someone counted every one.
+O 1964 356 6 FLIP
+O 2424 576 2 FLIP
+O 2566 576 7

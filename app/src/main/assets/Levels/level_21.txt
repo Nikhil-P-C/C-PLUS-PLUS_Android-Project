@@ -47,3 +47,14 @@ Y 6700.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
 D 0.10 100 250
 
 O SET MOUNTAIN
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 10 FLIP SAY ASCENT The sinner climbed here, and did not look back.
+O 661 456 6
+O 936 576 9 FLIP SAY FIRST_LIGHT Miners touched this stone before the dark took them in.
+O 1178 336 4 FLIP
+O 1211 576 2
+O 1400 576 11 SAY COMPASS It points where the storm will come from, not where you want to go.
+O 1567 456 1 FLIP
+O 1926 576 12 SAY KESTREL A feather in stone.|The mountain keeps what the wind drops.
+O 2343 576 7 FLIP
+O 2541 576 3 FLIP

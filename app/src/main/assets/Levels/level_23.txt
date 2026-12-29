@@ -60,3 +60,14 @@ L 2800 352 420 255 110 90 0.9 0.3 1
 L 3500 352 420 255 110 90 0.9 0.3 1
 
 O SET PEAK
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 9 FLIP SAY ECLIPSE He preached that the sun would close its eye.
+O 936 576 12 FLIP SAY HATCHLINGS Small tracks follow large ones, then walk on alone.
+O 1014 336 2 FLIP
+O 1226 576 5 FLIP
+O 1400 576 10 SAY SINNERS Names scratched out, one after another.
+O 1544 456 6 FLIP
+O 1926 576 11 SAY LAST_GATE Past this, there is only the summit.
+O 1964 356 4 FLIP
+O 2352 576 7
+O 2498 576 1

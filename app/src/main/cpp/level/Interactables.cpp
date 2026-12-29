@@ -991,6 +991,22 @@ void InteractableBuilder::closedBurst(const Interactable& it){
 // =============================================================================================
 // update / interact
 // =============================================================================================
+void InteractableBuilder::addRelic(int id, const SDL_FRect& area, const std::string& speaker, const std::vector<std::string>& lines){
+    m_interactables.emplace_back(area.x, area.y, area.w, area.h, speaker, lines);
+    m_interactables.back().isRelic = true;
+    m_interactables.back().relicId = id;
+}
+
+void InteractableBuilder::removeRelic(int id){
+    for(int i = 0; i < (int)m_interactables.size(); ++i){
+        if(!m_interactables[i].isRelic || m_interactables[i].relicId != id) continue;
+        if(m_active == i) closeDialog();
+        else if(m_active > i) --m_active;
+        m_interactables.erase(m_interactables.begin() + i);
+        return;
+    }
+}
+
 void InteractableBuilder::update(float dt, const SDL_FRect& player){
     m_time += dt;
     if(!m_interactables.empty()) MenuTheme::get().update(dt);   // in game nothing else ticks the menu colour cycle + heartbeat
@@ -1155,6 +1171,7 @@ void InteractableBuilder::renderWorld(SDL_Renderer* renderer){
             drawNote(renderer, it, body, near);
             continue;
         }
+        if(it.isRelic) continue;                  // the monument sprite is the art
         SDL_SetRenderDrawColor(renderer, to8(th.core().r), to8(th.core().g), to8(th.core().b), to8(near ? 0.16f : 0.08f));
         SDL_RenderFillRect(renderer, &body);
         SDL_SetRenderDrawColor(renderer, to8(th.accent().r), to8(th.accent().g), to8(th.accent().b), to8(near ? 0.55f : 0.25f));

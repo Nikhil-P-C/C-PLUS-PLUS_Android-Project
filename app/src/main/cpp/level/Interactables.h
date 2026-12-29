@@ -42,6 +42,8 @@ struct Interactable{
     float x = 0, y = 0, w = 0, h = 0;      // trigger area (world px)
     std::string speaker;
     std::vector<std::string> lines;         // one entry per dialog page
+    bool isRelic = false;                   // a monument: its art is drawn by DecorBuilder, only marker + dialog here
+    int  relicId = -1;                      // index into DecorBuilder's list
     bool isMerchant = false;                // true = interact opens the upgrade shop (see GameState::openShop), no dialog
     bool isAsuka = false;                   // true = Asuka's Thursday cameo (lines are filled in by InteractableBuilder::init)
     bool isNote  = false;
@@ -70,6 +72,8 @@ public:
     const std::vector<Interactable>& getInteractables() const { return m_interactables; }
 
     void update(float dt, const SDL_FRect& player);
+    void addRelic(int id, const SDL_FRect& area, const std::string& speaker, const std::vector<std::string>& lines);
+    void removeRelic(int id);                     // smashed: closes its dialog if open
     void renderWorld(SDL_Renderer* renderer);     // glow + light motes + diamond markers (world space)
     void renderDialog(SDL_Renderer* renderer);    // the speech bubble (screen space, top of the screen, draw last)
 

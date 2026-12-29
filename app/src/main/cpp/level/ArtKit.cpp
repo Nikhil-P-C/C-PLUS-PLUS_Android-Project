@@ -22,6 +22,10 @@ namespace {
     constexpr float SCREEN_W = 1600.0f, SCREEN_H = 720.0f;
     constexpr float ART_W = 800.0f, ART_H = 288.0f, ART_SCALE = 2.5f;   // 288 * 2.5 = 720
     constexpr float CLIMB_PX = 3840.0f;                                 // height of the Preacher ascent
+    // Vertical parallax (not in boss levels): a layer slides down by  climb * PARALLAX_Y * its x speed.
+    constexpr float PARALLAX_Y = 0.25f;                                 // raise for a stronger effect
+    constexpr float PARALLAX_Y_CLIMB = 720.0f;                          // no further slide after this much climb
+    constexpr float FRAME_FADE_FROM = 120.0f, FRAME_FADE_PX = 280.0f;   // framing foreground: fade over this climb
 
     int kitForLevel(int level) {
         const char* n = nullptr;
@@ -61,7 +65,7 @@ void ArtKit::unload() {
 }
 
 bool ArtKit::setLevel(SDL_Renderer* r, int level) {
-    const int kit = ART_COMPARE_ENABLED ? kitForLevel(level) : -1;
+    const int kit = kitForLevel(level);
     if (kit == m_kit) return available();          // respawn / same biome: already loaded
     unload();
     if (kit < 0) return false;
@@ -112,8 +116,18 @@ void ArtKit::draw(SDL_Renderer* r, Pass pass, const View& v) const {
 
         // Far planes stay locked to the screen vertically (so no edge can ever show);
         // whatever stands on the ground moves with the ground.
-        const bool onGround = l.plane == Plane::GROUND || l.plane == Plane::FLOOR || l.plane == Plane::FRONT;
-        const float dy = top + y * s + (onGround ? climbed : 0.0f);
+        // The framing foreground (vines, rocks, beams) stays behind at the floor when the player climbs,
+        // instead of riding along with the camera. Boss levels keep it locked as before.
+        const bool frame = l.plane == Plane::FRAME && !v.boss;
+        const bool onGround = l.plane == Plane::GROUND || l.plane == Plane::FLOOR || l.plane == Plane::FRONT || frame;
+        // its hanging parts would float in mid-air once it slides down, so it also fades with the climb
+        const float fade = frame ? 1.0f - std::clamp((climbed - FRAME_FADE_FROM) / FRAME_FADE_PX, 0.0f, 1.0f) : 1.0f;
+        if (fade <= 0.0f) continue;
+        SDL_SetTextureAlphaModFloat(tex, fade);
+        // far planes: the deeper (slower) the layer, the less it follows the climb; the sky (speed 0) stays put
+        const float slide = (!onGround && !v.boss && l.plane == Plane::BACK)
+                            ? std::round(std::clamp(climbed, 0.0f, PARALLAX_Y_CLIMB) * PARALLAX_Y * l.speed) : 0.0f;
+        const float dy = top + y * s + (onGround ? climbed : slide);
         const float dw = src.w * s, dh = src.h * s;
         if (dy >= SCREEN_H || dy + dh <= 0.0f) continue;
 
@@ -123,7 +137,15 @@ void ArtKit::draw(SDL_Renderer* r, Pass pass, const View& v) const {
         if (left > 0.0f) left -= period;
         for (; left < SCREEN_W; left += period) {
             const SDL_FRect dst{std::floor(left), dy, std::ceil(dw), std::ceil(dh)};
-            if (dst.x + dst.w > 0.0f) SDL_RenderTexture(r, tex, &src, &dst);
+            if (dst.x + dst.w <= 0.0f) continue;
+            SDL_RenderTexture(r, tex, &src, &dst);
+            // A full-screen plane that slid down would show its top edge: continue it upwards, mirrored.
+            if (slide > 0.0f && l.fh >= (int)ART_H && l.oy == 0 && dst.y > 0.0f) {
+                const float rows = std::min(src.h, std::ceil(dst.y / s));
+                const SDL_FRect above{src.x, src.y, src.w, rows};
+                const SDL_FRect up{dst.x, dst.y - rows * s, dst.w, rows * s};
+                SDL_RenderTextureRotated(r, tex, &above, &up, 0.0, nullptr, SDL_FLIP_VERTICAL);
+            }
         }
     }
 
@@ -163,91 +185,4 @@ bool ArtKit::drawPlatform(SDL_Renderer* r, int type, int width, float x, float y
     const SDL_FRect dst{std::round(x - 16.0f * PX), std::round(y - (float)top * PX), w * PX, h * PX};
     SDL_RenderTexture(r, tex, nullptr, &dst);
     return true;
-}
-
-// ---------------------------------------------------------------------------------------------------
-//  OLD / NEW / SPLIT switch
-// ---------------------------------------------------------------------------------------------------
-namespace { constexpr SDL_FRect BUTTON{690.0f, 668.0f, 220.0f, 44.0f}; }      // bottom centre: free of HUD and touch pads
-
-bool ArtCompare::press(float x, float y) {
-    const SDL_FPoint p{x, y};
-    if (SDL_PointInRectFloat(&p, &BUTTON)) { cycle(); return true; }
-    // only a small grip on the divider, so that the game's own touch controls keep working
-    if (m_mode == Mode::SPLIT && m_available && std::fabs(x - m_split) < 40.0f && y > 300.0f && y < 420.0f) {
-        m_drag = true;
-        return true;
-    }
-    return false;
-}
-
-bool ArtCompare::handleEvent(SDL_Renderer* r, const SDL_Event& e) {
-    if (!ART_COMPARE_ENABLED || SDL_GetTicks() - m_seen > 250) return false;    // not in a level
-    auto clampSplit = [this](float x) { m_split = std::clamp(x, 40.0f, SCREEN_W - 40.0f); };
-    switch (e.type) {
-        case SDL_EVENT_KEY_DOWN:
-            if (e.key.key == SDLK_F2) { if (!e.key.repeat) cycle(); return true; }
-            return false;
-        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-            if (e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK) { cycle(); return true; }
-            return false;
-        case SDL_EVENT_FINGER_DOWN:
-            return press(e.tfinger.x * SCREEN_W, e.tfinger.y * SCREEN_H);
-        case SDL_EVENT_FINGER_MOTION:
-            if (!m_drag) return false;
-            clampSplit(e.tfinger.x * SCREEN_W); return true;
-        case SDL_EVENT_FINGER_UP:
-        case SDL_EVENT_FINGER_CANCELED:
-            if (!m_drag) return false;
-            m_drag = false; return true;
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-        case SDL_EVENT_MOUSE_MOTION: {
-            const SDL_MouseID which = e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.which : e.button.which;
-            if (which == SDL_TOUCH_MOUSEID) return false;                       // already handled as a finger
-            float x = 0.0f, y = 0.0f;
-            SDL_RenderCoordinatesFromWindow(r, e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.x : e.button.x,
-                                            e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.y : e.button.y, &x, &y);
-            if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) return press(x, y);
-            if (!m_drag) return false;
-            if (e.type == SDL_EVENT_MOUSE_BUTTON_UP) m_drag = false; else clampSplit(x);
-            return true;
-        }
-        default: return false;
-    }
-}
-
-void ArtCompare::drawOverlay(SDL_Renderer* r, const char* kitName, bool available) {
-    if (!ART_COMPARE_ENABLED) return;
-    m_seen = SDL_GetTicks();
-    m_available = available;
-    SDL_BlendMode prev = SDL_BLENDMODE_NONE;
-    SDL_GetRenderDrawBlendMode(r, &prev);
-    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
-
-    auto text = [r](float x, float y, const char* s) {          // SDL's built-in 8x8 font, doubled
-        float sx = 1.0f, sy = 1.0f;
-        SDL_GetRenderScale(r, &sx, &sy);
-        SDL_SetRenderScale(r, 2.0f, 2.0f);
-        SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
-        SDL_RenderDebugText(r, x * 0.5f, y * 0.5f, s);
-        SDL_SetRenderScale(r, sx, sy);
-    };
-    auto box = [r](const SDL_FRect& b) { SDL_SetRenderDrawColor(r, 0, 0, 0, 160); SDL_RenderFillRect(r, &b); };
-
-    box(BUTTON);
-    const char* label = !available ? "ART: OLD ONLY"
-                                   : m_mode == Mode::OLD ? "ART: OLD" : m_mode == Mode::NEW ? "ART: NEW" : "ART: SPLIT";
-    text(BUTTON.x + (BUTTON.w - 16.0f * (float)SDL_strlen(label)) * 0.5f, BUTTON.y + 14.0f, label);
-
-    if (available && m_mode == Mode::SPLIT) {
-        SDL_SetRenderDrawColor(r, 255, 255, 255, 200);
-        const SDL_FRect line{m_split - 1.0f, 0.0f, 2.0f, SCREEN_H};
-        const SDL_FRect grip{m_split - 12.0f, 330.0f, 24.0f, 60.0f};
-        SDL_RenderFillRect(r, &line);
-        SDL_RenderFillRect(r, &grip);
-        box({m_split - 72.0f, 626.0f, 60.0f, 28.0f}); text(m_split - 66.0f, 632.0f, "OLD");
-        box({m_split + 12.0f, 626.0f, 60.0f, 28.0f}); text(m_split + 18.0f, 632.0f, "NEW");
-    }
-    SDL_SetRenderDrawBlendMode(r, prev);
 }

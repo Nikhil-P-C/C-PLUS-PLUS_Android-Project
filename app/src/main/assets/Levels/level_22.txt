@@ -50,3 +50,15 @@ Z SNOW=0.6 AURORA=1.5 AURORACOLOR=90,255,210 WIND=0.4
 D 0.10 100 250
 
 O SET MOUNTAIN
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 11 FLIP SAY COMPASS It points where the storm will come from, not where you want to go.
+O 645 456 2 FLIP
+O 936 576 12 FLIP SAY KESTREL A feather in stone.|The mountain keeps what the wind drops.
+O 1014 336 5
+O 1128 576 1 FLIP
+O 1400 576 10 FLIP SAY ASCENT The sinner climbed here, and did not look back.
+O 1645 456 7 FLIP
+O 1926 576 9 FLIP SAY FIRST_LIGHT Miners touched this stone before the dark took them in.
+O 1964 356 3
+O 2390 576 8 FLIP
+O 2493 576 6 FLIP

@@ -43,4 +43,19 @@ Y 3200 -350 3200 1440 2.00 2.00 false MEADOWS_NEAR_FLOWERS
 Y 6400 -350 3200 1440 2.00 2.00 false MEADOWS_NEAR_FLOWERS
 
 D 0.10 100 250
-
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 321 704 5 FLIP
+O 503 704 10 FLIP SAY LAKE_STONE The water was full of sails once.|Now it only keeps the sky.
+O 676 704 7
+O 1009 704 4 FLIP
+O 1213 704 11 FLIP SAY BLOSSOM Crystal petals. They open for no season.
+O 1368 704 3 FLIP
+O 1537 704 1 FLIP
+O 1692 704 2
+O 1923 704 9 SAY FERN_STONE A fern pressed into rock, older than any path here.
+O 2215 704 8
+O 2299 704 6 FLIP
+O 2412 704 7
+O 2633 704 12 FLIP SAY GLIDERS Those who flew built their nests higher than we can climb.
+O 2800 704 2
+O 2896 704 6

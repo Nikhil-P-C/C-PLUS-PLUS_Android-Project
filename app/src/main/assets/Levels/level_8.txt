@@ -46,3 +46,18 @@ L 600 500 380 255 220 140 0.8 0.2 0
 L 1700 500 380 255 220 140 0.8 0.2 0
 L 2600 500 380 255 220 140 0.8 0.2 0
 Z AUTO FIREFLIES=1.5 WIND=0.8 STEPS=LEAVES
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 463 704 9 FLIP SAY ROOTS The oldest trees were saplings when this stone was raised.|They remember who walked here.
+O 608 616 8 FLIP
+O 708 616 6
+O 788 616 3 FLIP
+O 923 616 7
+O 1173 616 10 SAY SPLIT_SUN One sun, broken in two.|The carver never said which half was ours.
+O 1398 616 1
+O 1596 616 4 FLIP
+O 1687 616 2 FLIP
+O 1863 616 11 SAY SAILBACK Great sail-backed beasts once crossed this land.|Someone counted every one.
+O 2187 616 5
+O 2283 616 2 FLIP
+O 2390 616 3
+O 2633 616 12 SAY DAWN_SPIRE Face the first light before you go on.

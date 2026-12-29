@@ -106,8 +106,6 @@ void Engine::run(){
 
                 // gamepads must be opened before SDL delivers their input, do it here so it works in menus too
                 handleGamepadHotplug(m_event);
-                // the OLD / NEW / SPLIT art switch: its own presses never reach the game
-                if(ArtCompare::get().handleEvent(m_renderer, m_event)) continue;
                 // switch the control scheme (and the on-screen overlay) to whatever device just sent input,
                 // before the event is dispatched so the very first press already reaches the right overlay
                 autoDetectInput(m_event);

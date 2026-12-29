@@ -46,3 +46,15 @@ L 900 480 420 255 110 90 0.9 0.3 1
 L 1900 480 420 255 110 90 0.9 0.3 1
 L 2800 480 420 255 110 90 0.9 0.3 1
 Z SNOW=1.6 SNOWSIZE=1.2 WIND=-3 GUST=2 ANGLE=-10 FOG=0.4
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 463 704 11 SAY LAST_GATE Past this, there is only the summit.
+O 649 616 2 FLIP
+O 796 616 4
+O 964 616 3 FLIP
+O 1173 616 10 FLIP SAY SINNERS Names scratched out, one after another.
+O 1471 616 8
+O 1649 616 7
+O 1863 616 9 SAY ECLIPSE He preached that the sun would close its eye.
+O 2201 616 1
+O 2352 616 5 FLIP
+O 2633 616 12 SAY HATCHLINGS Small tracks follow large ones, then walk on alone.

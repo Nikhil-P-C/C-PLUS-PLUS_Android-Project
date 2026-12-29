@@ -56,3 +56,16 @@ Z WIND=0.6 GUST=0.6
 
 # Pisuke, caged (only appears if Oreomon's quest picked this level). Freed once every enemy within 500px is dead.
 J 2400.00 560.00 500
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 463 640 12 FLIP SAY THREE_SCARS Three marks. Whatever made them was not hunting for food.
+O 662 616 3
+O 765 616 4 FLIP
+O 975 616 5
+O 1173 616 10 SAY PROCESSION They walked in single file, and carried no torches.
+O 1522 616 2 FLIP
+O 1622 616 6 FLIP
+O 1863 616 9 FLIP SAY VIGIL The stone keeps watch for something that has not returned.
+O 2150 616 1 FLIP
+O 2285 616 7 FLIP
+O 2633 616 11 SAY SEALED_GATE Sealed from the other side.
+O 2781 616 8 FLIP

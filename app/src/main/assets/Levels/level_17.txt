@@ -51,3 +51,16 @@ Y 6700.00 -414.00 2400.00 1080.00 1.50 1.50 false MEADOWS_NEAR_FLOWERS
 D 0.05 100 250
 
 O SET PLAINS
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 11 FLIP SAY CHIMES When they ring without wind, leave.
+O 657 456 4
+O 936 576 12 SAY SENTINEL The sentinel watched the plains until its eyes turned to stone.
+O 1100 576 7
+O 1178 336 5 FLIP
+O 1400 576 10 FLIP SAY HERD_STONE The herds cross here every year.|Do not stand in their way.
+O 1613 456 6 FLIP
+O 1926 576 9 SAY ACACIA Rest under the wide tree when the sun turns red.
+O 1964 356 1 FLIP
+O 2328 576 8
+O 2459 576 3 FLIP
+O 2561 576 2
