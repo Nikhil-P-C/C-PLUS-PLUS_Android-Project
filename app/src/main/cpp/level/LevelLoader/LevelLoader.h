@@ -60,18 +60,15 @@ public:
     }
     // 'O' records: breakable decorative props, and the level set whose art they use
     const std::vector<Decor>& getDecor() const { return m_decor; }
-    DecorSet getDecorSet() const { return m_decorSet; }
+    const std::vector<BackGroundElement>& getBackGroundElements() const { return m_backGroundElements; }
+    const std::vector<ForeGroundElement>& getForeGroundElements() const { return m_foreGroundElements; }
+    const std::string& getArtSet() const { return m_artSet; }
+    const float* getShade() const { return m_shade; }
     const std::vector<Trap>& getTraps(){
         return m_traps;
     }
     const std::vector<Block>& getBlocks(){
         return m_blocks;
-    }
-    const std::vector<BackGroundElement>& getBackGroundElements(){
-        return m_backGroundElements;
-    }
-    const std::vector<ForeGroundElement>& getForeGroundElements(){
-        return m_foreGroundElements;
     }
     const std::vector<Interactable>& getInteractables(){
         return m_interactables;
@@ -128,11 +125,10 @@ private:
 
     void parseFruits(std::istringstream& ss);
 
+    void parseLayer(std::istringstream& ss, bool foreground);
     void parseDecor(std::istringstream& ss);
 
-    void parseBackGround(std::istringstream& ss);
 
-    void parseForeGround(std::istringstream& ss);
 
     void parseEnemy(std::istringstream& ss);
     void parseInteractable(std::istringstream& ss);
@@ -166,7 +162,10 @@ private:
     std::vector<Fruit> m_fruits;
     std::vector<Trap> m_traps;
     std::vector<Decor> m_decor;
-    DecorSet m_decorSet = DecorSet::AUTO;
+    std::vector<BackGroundElement> m_backGroundElements;
+    std::vector<ForeGroundElement> m_foreGroundElements;
+    std::string m_artSet;
+    float m_shade[3] = {0.0f, 0.0f, 0.0f};
     std::vector<Block> m_blocks;
     std::vector<Enemy> m_enemies;
     std::vector<Interactable> m_interactables;
@@ -174,8 +173,6 @@ private:
     std::vector<Boss> m_bosses;
     bool m_hasBossArena = false;
     SDL_FRect m_bossArena{0.0f,0.0f,0.0f,0.0f};
-    std::vector<BackGroundElement> m_backGroundElements;
-    std::vector<ForeGroundElement> m_foreGroundElements;
     CheckPoint m_checkPoint;
     SDL_FRect m_wallCollisionRect;
     std::vector<LightSource> m_lights;

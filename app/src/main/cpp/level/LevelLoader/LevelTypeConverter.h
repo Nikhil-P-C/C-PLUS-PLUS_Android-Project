@@ -96,69 +96,6 @@ namespace {
         return it->second;
     }
 
-    BackGroundType toBackGroundType(std::string_view stringBackGroundType){
-        static const std::unordered_map<std::string_view ,BackGroundType> map{
-                {"GREENERY_SKY",BackGroundType::GREENERY_SKY},
-                {"GREENERY_MOUNTAINS",BackGroundType::GREENERY_MOUNTAINS},
-                {"GREENERY_TREES",BackGroundType::GREENERY_TREES},
-                {"MEADOWS_SKY",BackGroundType::MEADOWS_SKY},
-                {"MEADOWS_CLOUD",BackGroundType::MEADOWS_CLOUD},
-                {"MEADOWS_FAR_PLAIN",BackGroundType::MEADOWS_FAR_PLAIN},
-                {"MEADOWS_FLOWER_FIELD",BackGroundType::MEADOWS_FLOWER_FIELD},
-                {"CAVE_SKY",BackGroundType::CAVE_SKY},
-                {"CAVE_FAR_OBJECT1",BackGroundType::CAVE_FAR_OBJECT1},
-                {"CAVE_FAR_LIGHT1",BackGroundType::CAVE_FAR_LIGHT1},
-                {"CAVE_FAR_OBJECT2",BackGroundType::CAVE_FAR_OBJECT2},
-                {"CAVE_FAR_LIGHT2",BackGroundType::CAVE_FAR_LIGHT2},
-                {"CAVE_FAR_OBJECT3",BackGroundType::CAVE_FAR_OBJECT3},
-                {"CAVE_FAR_OBJECT4",BackGroundType::CAVE_FAR_OBJECT4},
-                {"CAVE_FAR_LIGHT3",BackGroundType::CAVE_FAR_LIGHT3},
-                {"CAVE_FAR_OBJECT5",BackGroundType::CAVE_FAR_OBJECT5},
-                {"SNOWY_SKY",BackGroundType::SNOWY_SKY},
-                {"SNOWY_MOUNTAIN",BackGroundType::SNOWY_MOUNTAIN},
-                {"SNOWY_FAR_RIDGE1",BackGroundType::SNOWY_FAR_RIDGE1},
-                {"SNOWY_FAR_RIDGE2",BackGroundType::SNOWY_FAR_RIDGE2},
-                {"SNOWY_FAR_RIDGE3",BackGroundType::SNOWY_FAR_RIDGE3},
-                {"SNOWY_FAR_OBJECT1",BackGroundType::SNOWY_FAR_OBJECT1},
-                {"SNOWY_FAR_OBJECT2",BackGroundType::SNOWY_FAR_OBJECT2},
-                {"SNOWY_FAR_OBJECT3",BackGroundType::SNOWY_FAR_OBJECT3},
-                {"SNOWY_FAR_OBJECT4",BackGroundType::SNOWY_FAR_OBJECT4},
-                {"SUNFLOWER_SKY",BackGroundType::SUNFLOWER_SKY},
-                {"SUNFLOWER_CLOUDS",BackGroundType::SUNFLOWER_CLOUDS},
-                {"SUNFLOWER_FAR_RIDGE",BackGroundType::SUNFLOWER_FAR_RIDGE},
-                {"SUNFLOWER_FAR_OBJECT1",BackGroundType::SUNFLOWER_FAR_OBJECT1},
-                {"SUNFLOWER_FAR_OBJECT2",BackGroundType::SUNFLOWER_FAR_OBJECT2},
-                {"SUNFLOWER_FAR_OBJECT3",BackGroundType::SUNFLOWER_FAR_OBJECT3}
-
-
-        };
-        const auto& it = map.find(stringBackGroundType);
-        if(it == map.end()){
-            logUnknownToken("backGroundType",stringBackGroundType);
-            return BackGroundType::NONE;
-        }
-        return it->second;
-    }
-
-    ForeGroundType toForeGroundType(std::string_view stringForeGroundType){
-        static const std::unordered_map<std::string_view ,ForeGroundType> map{
-                {"GREENERY_NEAR_OBJECT",ForeGroundType::GREENERY_NEAR_OBJECT},
-                {"GREENERY_NEAR_GRASS",ForeGroundType::GREENERY_NEAR_GRASS},
-                {"MEADOWS_NEAR_FLOWERS",ForeGroundType::MEADOWS_NEAR_FLOWERS},
-                {"CAVE_NEAR_OBJECT",ForeGroundType::CAVE_NEAR_OBJECT},
-                {"SUNFLOWER_NEAR_OBJECT",ForeGroundType::SUNFLOWER_NEAR_OBJECT}
-
-
-
-        };
-        const auto& it = map.find(stringForeGroundType);
-        if(it == map.end()){
-            logUnknownToken("ForeGroundType",stringForeGroundType);
-            return ForeGroundType::NONE;
-        }
-        return it->second;
-    }
-
     EnemyType toEnemyType(std::string_view stringEnemyType){
         static const std::unordered_map<std::string_view ,EnemyType> map{
                 {"SPIDER_CHILD",EnemyType::SPIDER_CHILD},
@@ -283,15 +220,4 @@ namespace {
         return it->second;
     }
 
-}
-static inline DecorSet toDecorSet(const std::string& s){
-    if(s == "MOSS_CAVE")    return DecorSet::MOSS_CAVE;
-    if(s == "STONE_CAVE")   return DecorSet::STONE_CAVE;
-    if(s == "WOODEN_SHAFT") return DecorSet::WOODEN_SHAFT;
-    if(s == "PLAINS")       return DecorSet::PLAINS;
-    if(s == "WOODS")        return DecorSet::WOODS;
-    if(s == "MOUNTAIN")     return DecorSet::MOUNTAIN;
-    if(s == "PEAK")         return DecorSet::PEAK;
-    if(s == "ALIEN")        return DecorSet::ALIEN;
-    return DecorSet::AUTO;
 }

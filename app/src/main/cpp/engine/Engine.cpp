@@ -13,7 +13,6 @@
 #include "States/InputOverlayState/GamepadOverlay.h"
 #include "engine/InputAutoDetect.h"
 #include "utils/PerfStats.h"
-#include "level/ArtKit.h"
 
 void Engine::run(){
     m_assetManager.init(m_renderer,m_mixer);

@@ -22,35 +22,36 @@ C 2800.00 376.00 256.00 256.00 NO_FLAG
 
 
 
-X 0.00 0.00 1600.00 720.00 0.0 0.0 false SUNFLOWER_SKY
-X 0.00 0.00 1600.00 720.00 0.10 0.10 false SUNFLOWER_CLOUDS
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET sunflower
+X -200 -13 2000 720 0 0 false NewArt/sunflower/01_sky.png repeat=2000 boss2=NewArt/sunflower/01_sky_eclipse.png mood=MEADOWS
+X -145 -13 2000 720 0.06 0 false NewArt/sunflower/02_clouds.png repeat=2000 boss2=NewArt/sunflower/02_clouds_eclipse.png
+X -90 -13 2000 720 0.11 0 false NewArt/sunflower/03_mesas.png repeat=2000 boss2=NewArt/sunflower/03_mesas_eclipse.png
+X -10 -13 2000 720 0.19 0 false NewArt/sunflower/04_valley.png repeat=2000 boss2=NewArt/sunflower/04_valley_eclipse.png
+X 80 -13 2000 720 0.28 0 false NewArt/sunflower/05_sentinels.png repeat=2000 boss2=NewArt/sunflower/05_sentinels_eclipse.png
+X 160 -13 2000 720 0.36 0 false NewArt/sunflower/06_distant_field.png repeat=2000 boss2=NewArt/sunflower/06_distant_field_eclipse.png
+X 260 -13 2000 720 0.46 0 false NewArt/sunflower/07_standards.png repeat=2000 boss2=NewArt/sunflower/07_standards_eclipse.png
+X 615 84.5 1000 360 0.34 0 true NewArt/sunflower/pollen.png repeat=2000 anim=40,5,50
+X 380 -13 2000 720 0.58 0 false NewArt/sunflower/08_sunflowers.png repeat=2000
+X 520 -13 2000 720 0.72 0 false NewArt/sunflower/09_grasses.png repeat=2000
+X 520 347 2000 255 0.72 0 true NewArt/sunflower/wind.png repeat=2000 anim=40,2,50
+X 800 99 2000 840 1 1 false NewArt/sunflower/floor.png repeat=2000 over=terrain
+X SHADE 532 612 112
+Y 900 99 2000 720 1.1 1 false NewArt/sunflower/10_foreground.png repeat=2000
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
-X 0.00 100.00 1600.00 720.00 0.25 0.05 false SUNFLOWER_FAR_RIDGE
-X 1600.00 100.00 1600.00 720.00 0.25 0.05 false SUNFLOWER_FAR_RIDGE
 
-X 0.00 110.00 1600.00 720.00 0.30 0.08 false SUNFLOWER_FAR_OBJECT1
-X 1600.00 110.00 1600.00 720.00 0.30 0.08 false SUNFLOWER_FAR_OBJECT1
 
-X 0.00 125.00 1600.00 720.00 0.50 0.15 false SUNFLOWER_FAR_OBJECT2
-X 1600.00 125.00 1600.00 720.00 0.50 0.15 false SUNFLOWER_FAR_OBJECT2
 
-X 0.00 370.00 800.00 360.00 0.75 0.50 false SUNFLOWER_FAR_OBJECT3
-X 800.00 370.00 800.00 360.00 0.75 0.50 false SUNFLOWER_FAR_OBJECT3
-X 1600.00 370.00 800.00 360.00 0.75 0.50 false SUNFLOWER_FAR_OBJECT3
-X 2400.00 370.00 800.00 360.00 0.75 0.50 false SUNFLOWER_FAR_OBJECT3
-X 3200.00 370.00 800.00 360.00 0.75 0.50 false SUNFLOWER_FAR_OBJECT3
 
-X 0.00 250.00 1600.00 720.00 1.0 1.00 false SUNFLOWER_FAR_OBJECT3
-X 1600.00 250.00 1600.00 720.00 1.0 1.00 false SUNFLOWER_FAR_OBJECT3
-X 3200.00 130.00 1600.00 720.00 0.75 0.20 false SUNFLOWER_FAR_OBJECT3
 
-Y 0.00 300.00 1600.00 720.00 1.5 1.5 false SUNFLOWER_NEAR_OBJECT
-Y 1600.00 300.00 1600.00 720.00 1.5 1.5 false SUNFLOWER_NEAR_OBJECT
-Y 3200.00 300.00 1600.00 720.00 1.5 1.5 false SUNFLOWER_NEAR_OBJECT
 
 D 0.05 100 250
-
-O SET PLAINS
 # --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
 O 313 640 10 FLIP SAY HERD_STONE The herds cross here every year.|Do not stand in their way.
 O 523 640 11 FLIP SAY CHIMES When they ring without wind, leave.

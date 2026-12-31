@@ -1,74 +1,51 @@
-//
-// Created by LENOVO on 24-08-2026.
-//
 #pragma once
+// Background / foreground layers, one per 'X' / 'Y' line of the level file:
+//   x y w h parallaxX parallaxY animated file [key=value ...]
 #include <SDL3/SDL.h>
+#include <map>
+#include <string>
 #include <vector>
-#include "engine/Engine.h"
-// index 1 is base , index < 1 is background
-enum class BackGroundType{
-    GREENERY_SKY=0,
-    GREENERY_MOUNTAINS,
-    GREENERY_TREES,
-    MEADOWS_SKY,
-    MEADOWS_CLOUD,
-    MEADOWS_FAR_PLAIN,
-    MEADOWS_FLOWER_FIELD,
 
-    CAVE_SKY,
-    CAVE_FAR_OBJECT1,
-    CAVE_FAR_OBJECT2,
-    CAVE_FAR_OBJECT3,
-    CAVE_FAR_OBJECT4,
-    CAVE_FAR_OBJECT5,
-    CAVE_FAR_LIGHT1,
-    CAVE_FAR_LIGHT2,
-    CAVE_FAR_LIGHT3,
-
-    SNOWY_SKY,
-    SNOWY_MOUNTAIN,
-    SNOWY_FAR_RIDGE1,
-    SNOWY_FAR_RIDGE2,
-    SNOWY_FAR_RIDGE3,
-    SNOWY_FAR_OBJECT1,
-    SNOWY_FAR_OBJECT2,
-    SNOWY_FAR_OBJECT3,
-    SNOWY_FAR_OBJECT4,
-
-    SUNFLOWER_SKY,
-    SUNFLOWER_CLOUDS,
-    SUNFLOWER_FAR_RIDGE,
-    SUNFLOWER_FAR_OBJECT1,
-    SUNFLOWER_FAR_OBJECT2,
-    SUNFLOWER_FAR_OBJECT3,
-    NONE
-};
-struct BackGroundElement{
-    BackGroundElement(float x,float y,float w,float h,float parallaxFactorX,float parallaxFactorY,bool isAnimated,BackGroundType type):
-            parallaxFloatX(parallaxFactorX),parallaxFloatY(parallaxFactorY),isAnimated(isAnimated),type(type){
-        rect.x = x;
-        rect.y = y;
-        rect.w = w;
-        rect.h = h;
-    }
-    BackGroundType type;
-    SDL_FRect rect{0};
-    float parallaxFloatX= 0.75f;//default render on right below main ground
-    float parallaxFloatY = 0.50f;
-    bool isAnimated = false;
+struct BackGroundElement {
+    SDL_FRect rect{0, 0, 0, 0};          // screen position at camera (0,0), and size
+    float parallaxFloatX = 0.0f;
+    float parallaxFloatY = 0.0f;
+    bool  isAnimated = false;
+    std::string file;                    // path inside assets/
+    std::string mood;                    // CAVE_LIGHT, CAVE, MEADOWS or FOREST: picks particles and ambience
+    std::string boss2File;               // shown instead once the boss reaches phase 2
+    float cropW = 0.0f, cropH = 0.0f;    // use only this top-left part of the image (0 = all of it)
+    float repeat = 0.0f;                 // tile horizontally with this period (0 = draw once)
+    int   frames = 1, cols = 1, frameMs = 40;
+    float drift = 0.0f, bob = 0.0f;      // px per second / px up and down
+    bool  mirrorUp = false;              // fill above with a mirrored copy when the layer slides down
+    bool  overTerrain = false;           // drawn over the ground tiles (painted floor)
+    float fadeFromCamY = 0.0f, fadeDistance = 0.0f;      // fade out while the camera climbs above this
+    int   travelRows = 0;                // tall texture: show a 288-row window of it ...
+    float travelFromCamY = 0.0f, travelDistance = 0.0f;  // ... that moves up as the camera climbs
 };
 
-class BackGroundBuilder{
+// Loads each file once and frees everything when the builder is re-initialised or destroyed.
+class LayerTextures {
 public:
-
-    void init(std::vector<BackGroundElement>& elements);
-
-    void render(SDL_Renderer* renderer);
-
-    void update(float dt);
-
+    ~LayerTextures() { clear(); }
+    SDL_Texture* get(SDL_Renderer* r, const std::string& file);
+    void clear();
 private:
+    std::map<std::string, SDL_Texture*> m_tex;
+};
+
+void drawLayer(SDL_Renderer* renderer, const BackGroundElement& e, LayerTextures& textures, bool bossPhase2);
+
+class BackGroundBuilder {
+public:
+    void init(const std::vector<BackGroundElement>& elements);
+    void setShade(float y0, float y1, float camRest) { m_shadeY0 = y0; m_shadeY1 = y1; m_shadeCam = camRest; }
+    void render(SDL_Renderer* renderer, bool bossPhase2);
+    void renderOverTerrain(SDL_Renderer* renderer);      // lines with over=terrain
+private:
+    void shade(SDL_Renderer* renderer) const;            // darkens under a painted floor once you climb
     std::vector<BackGroundElement> m_elements;
-
-
+    LayerTextures m_textures;
+    float m_shadeY0 = 0.0f, m_shadeY1 = 0.0f, m_shadeCam = 0.0f;
 };

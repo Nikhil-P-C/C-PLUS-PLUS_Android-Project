@@ -275,35 +275,9 @@ void AmbientParticles::renderFront(SDL_Renderer* renderer) {
 }
 
 AmbientTheme AmbientParticles::themeFromBackground(const std::vector<BackGroundElement>& elements) {
-    bool cave = false, caveLight = false, snowy = false;
     for (const auto& e : elements) {
-        switch (e.type) {
-            case BackGroundType::CAVE_FAR_LIGHT1:
-            case BackGroundType::CAVE_FAR_LIGHT2:
-            case BackGroundType::CAVE_FAR_LIGHT3:
-                caveLight = true; cave = true; break;
-            case BackGroundType::CAVE_SKY:
-            case BackGroundType::CAVE_FAR_OBJECT1:
-            case BackGroundType::CAVE_FAR_OBJECT2:
-            case BackGroundType::CAVE_FAR_OBJECT3:
-            case BackGroundType::CAVE_FAR_OBJECT4:
-            case BackGroundType::CAVE_FAR_OBJECT5:
-                cave = true; break;
-            case BackGroundType::SNOWY_SKY:
-            case BackGroundType::SNOWY_MOUNTAIN:
-            case BackGroundType::SNOWY_FAR_RIDGE1:
-            case BackGroundType::SNOWY_FAR_RIDGE2:
-            case BackGroundType::SNOWY_FAR_RIDGE3:
-            case BackGroundType::SNOWY_FAR_OBJECT1:
-            case BackGroundType::SNOWY_FAR_OBJECT2:
-            case BackGroundType::SNOWY_FAR_OBJECT3:
-            case BackGroundType::SNOWY_FAR_OBJECT4:
-                snowy = true; break;
-            default: break;
-        }
+        if (e.mood == "CAVE_LIGHT") return AmbientTheme::BRIGHT_CAVE;
+        if (e.mood == "CAVE")       return AmbientTheme::STONE_CAVE;
     }
-    if (caveLight) return AmbientTheme::BRIGHT_CAVE;
-    if (cave)      return AmbientTheme::STONE_CAVE;
-    if (snowy)     return AmbientTheme::NONE;   // no green pollen over snow; the snowfall comes from AmbienceFx
     return AmbientTheme::GREENERY;
 }

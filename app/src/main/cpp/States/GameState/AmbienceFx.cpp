@@ -227,48 +227,11 @@ namespace {
 // biome + defaults
 // ---------------------------------------------------------------------------------------------
 AmbienceBiome AmbienceFx::biomeFromBackground(const std::vector<BackGroundElement>& elements) {
-    bool cave = false, caveLight = false, meadows = false, snowy = false;
     for (const auto& e : elements) {
-        switch (e.type) {
-            case BackGroundType::CAVE_FAR_LIGHT1:
-            case BackGroundType::CAVE_FAR_LIGHT2:
-            case BackGroundType::CAVE_FAR_LIGHT3:
-                caveLight = true; cave = true; break;
-            case BackGroundType::CAVE_SKY:
-            case BackGroundType::CAVE_FAR_OBJECT1:
-            case BackGroundType::CAVE_FAR_OBJECT2:
-            case BackGroundType::CAVE_FAR_OBJECT3:
-            case BackGroundType::CAVE_FAR_OBJECT4:
-            case BackGroundType::CAVE_FAR_OBJECT5:
-                cave = true; break;
-            case BackGroundType::MEADOWS_SKY:
-            case BackGroundType::MEADOWS_CLOUD:
-            case BackGroundType::MEADOWS_FAR_PLAIN:
-            case BackGroundType::MEADOWS_FLOWER_FIELD:
-            case BackGroundType::SUNFLOWER_SKY:
-            case BackGroundType::SUNFLOWER_CLOUDS:
-            case BackGroundType::SUNFLOWER_FAR_RIDGE:
-            case BackGroundType::SUNFLOWER_FAR_OBJECT1:
-            case BackGroundType::SUNFLOWER_FAR_OBJECT2:
-            case BackGroundType::SUNFLOWER_FAR_OBJECT3:
-                meadows = true; break;
-            case BackGroundType::SNOWY_SKY:
-            case BackGroundType::SNOWY_MOUNTAIN:
-            case BackGroundType::SNOWY_FAR_RIDGE1:
-            case BackGroundType::SNOWY_FAR_RIDGE2:
-            case BackGroundType::SNOWY_FAR_RIDGE3:
-            case BackGroundType::SNOWY_FAR_OBJECT1:
-            case BackGroundType::SNOWY_FAR_OBJECT2:
-            case BackGroundType::SNOWY_FAR_OBJECT3:
-            case BackGroundType::SNOWY_FAR_OBJECT4:
-                snowy = true; break;
-            default: break;
-        }
+        if (e.mood == "CAVE_LIGHT") return AmbienceBiome::BRIGHT_CAVE;
+        if (e.mood == "CAVE")       return AmbienceBiome::STONE_CAVE;
+        if (e.mood == "MEADOWS")    return AmbienceBiome::MEADOWS;
     }
-    if (caveLight) return AmbienceBiome::BRIGHT_CAVE;
-    if (snowy && !cave) return AmbienceBiome::SNOWY;
-    if (cave)      return AmbienceBiome::STONE_CAVE;
-    if (meadows)   return AmbienceBiome::MEADOWS;
     return AmbienceBiome::FOREST;
 }
 

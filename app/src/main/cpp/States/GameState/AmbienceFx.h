@@ -44,6 +44,9 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <SDL3/SDL.h>
+#include <vector>
+#include "engine/Engine.h"
 #include "level/BackGroundBuilder.h"
 
 enum AmbienceFlag : uint32_t {

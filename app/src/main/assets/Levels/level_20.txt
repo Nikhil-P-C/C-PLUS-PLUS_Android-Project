@@ -34,16 +34,22 @@ K 3365.00 390.00 WOODS_TREEHORN_ELDER
 
 C 3640.00 376.00 256.00 256.00 NO_FLAG
 
-X 0.00 -100.00 1600.00 720.00 0.00 0.00 false GREENERY_SKY
-X 0.00 -101.76 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 1822.00 -101.76 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 0.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_TREES
-X 1822.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_TREES
-X 3644.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_TREES
-Y -500.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 1900.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 4300.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 6700.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET woods
+X -342.86 0 2285.71 822.86 0 0 false NewArt/woods/01_sky.png repeat=2285.71 mood=FOREST
+X -258.86 0 2285.71 822.86 0.04 0 false NewArt/woods/02_ridges.png repeat=2285.71
+X -138.86 0 2285.71 822.86 0.09 0 false NewArt/woods/03_mist.png repeat=2285.71
+X 65.14 0 2285.71 822.86 0.17 0 false NewArt/woods/04_woodland.png repeat=2285.71
+X 521.14 0 2285.71 822.86 0.36 0 false NewArt/woods/05_old_growth.png repeat=2285.71
+X 281.14 0 2285.71 822.86 0.26 0 false NewArt/woods/06_sunbeams.png repeat=2285.71
+X 1169.14 0 2285.71 822.86 0.63 0 false NewArt/woods/07_undergrowth.png repeat=2285.71
+Y 2633.14 0 2285.71 822.86 1.24 1 false NewArt/woods/08_foreground.png repeat=2285.71
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
 D 0.25 100 250
 L 500 372 380 255 220 140 0.8 0.2 0
@@ -51,8 +57,6 @@ L 1300 372 380 255 220 140 0.8 0.2 0
 L 2000 372 380 255 220 140 0.8 0.2 0
 L 2800 372 380 255 220 140 0.8 0.2 0
 L 3500 372 380 255 220 140 0.8 0.2 0
-
-O SET WOODS
 # --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
 O 410 576 9 FLIP SAY ROOTS The oldest trees were saplings when this stone was raised.|They remember who walked here.
 O 936 576 12 FLIP SAY DAWN_SPIRE Face the first light before you go on.

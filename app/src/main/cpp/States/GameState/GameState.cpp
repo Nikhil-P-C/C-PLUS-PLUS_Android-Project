@@ -52,9 +52,9 @@ GameState::GameState(SDL_Renderer *renderer,int level) {
     m_font = TTF_OpenFontIO(m_fontFile, false, 36);
     m_interactableBuilder.setFont(m_font);
     //background sprite loading;
-    m_backGround = Engine::Get().getAssetManager().getTexture(TextureType::BG_SKY);
     // m_tileset loading
-    m_tileset = Engine::Get().getAssetManager().getTexture(TextureType::TILESET_SPRITE);
+    m_tileset = m_groundBuilder.tileset() ? m_groundBuilder.tileset()      // this level's art (X SET)
+                                          : Engine::Get().getAssetManager().getTexture(TextureType::TILESET_SPRITE);
     //player sprite loading
     m_yellowSkin = Engine::Get().getAssetManager().getTexture(TextureType::YELLOW_SKIN);
     m_blueSkin  = Engine::Get().getAssetManager().getTexture(TextureType::BLUE_SKIN);
@@ -91,12 +91,8 @@ void GameState::render(SDL_Renderer* renderer)  {
     // once to the whole group (see PostProcessor::beginBloomGroup).
     Engine::Get().getPostProcessor().beginBloomGroup(m_renderer);
 
-    // Levels with a kit draw the new art; level 0 and the alien branch (24-27) have none and keep theirs.
-    const ArtKit& kit = ArtKit::get();
-    const bool newArt = kit.available();
-    const ArtKit::View kitView = artView((float)camX, (float)camY);
-    if(newArt) kit.draw(renderer, ArtKit::Pass::BACK, kitView);
-    else m_backgroundBuilder.render(m_renderer);
+    const bool bossPhase2 = !m_bosses.empty() && m_bosses[0].phase == BossPhase::PHASE_2;
+    m_backgroundBuilder.render(renderer, bossPhase2);
     m_ambientParticles.renderBack(m_renderer);
     m_ambience.renderBack(m_renderer);
 
@@ -104,7 +100,6 @@ void GameState::render(SDL_Renderer* renderer)  {
     const Cull::View view = Cull::world();
     const float tilePx = TILE_SIZE * SCALE;
 
-    SDL_Texture* tileset = newArt ? kit.terrain() : m_tileset;
     for(const auto& tile : (m_wallTiles))
     {
         if(!Cull::hit(view, tile.x, tile.y, tilePx, tilePx)) continue;
@@ -114,9 +109,9 @@ void GameState::render(SDL_Renderer* renderer)  {
                 TILE_SIZE * SCALE, TILE_SIZE * SCALE};
 
         if (tile.flip) {
-            SDL_RenderTextureRotated(renderer, tileset, &tile.src, &dst, 0.0f, nullptr, SDL_FLIP_HORIZONTAL_AND_VERTICAL);
+            SDL_RenderTextureRotated(renderer, m_tileset, &tile.src, &dst, 0.0f, nullptr, SDL_FLIP_HORIZONTAL_AND_VERTICAL);
         } else {
-            SDL_RenderTexture(renderer, tileset, &tile.src, &dst);
+            SDL_RenderTexture(renderer, m_tileset, &tile.src, &dst);
         }
     }
 
@@ -124,10 +119,10 @@ void GameState::render(SDL_Renderer* renderer)  {
         if(!Cull::hit(view, tile.x, tile.y, tile.w, tile.h)) continue;
         SDL_FRect src = tile.src;
         SDL_FRect dst{tile.x-(float)camX,tile.y-(float)camY,tile.w,tile.h};
-        SDL_RenderTexture(renderer,tileset,&src,&dst);
+        SDL_RenderTexture(renderer,m_tileset,&src,&dst);
     }
 
-    if(newArt) kit.draw(renderer, ArtKit::Pass::FLOOR, kitView);   // painted floor over the ground tiles
+    m_backgroundBuilder.renderOverTerrain(renderer);   // painted floor over the ground tiles
 
     for(const auto& platform : m_platforms){
         int tileSize =TILE_SIZE;
@@ -143,12 +138,7 @@ void GameState::render(SDL_Renderer* renderer)  {
         if(widthTiles <= 0 || heightTiles <= 0) continue;
         // decorations reach past the collision box, so cull with a margin
         if(!Cull::hit(view, platform.x - 160.0f, platform.y - 200.0f, widthTiles * tilePx + 320.0f, heightTiles * tilePx + 400.0f)) continue;
-        if(newArt && heightTiles == 1){
-            const int pieceType = platform.platformType == SpriteType::WOODEN_PLATFORM ? 0
-                                                                                       : platform.platformType == SpriteType::STONE_PLATFORM  ? 1
-                                                                                                                                              : platform.platformType == SpriteType::GOLD_PLATFORM   ? 2 : -1;
-            if(ArtKit::get().drawPlatform(renderer, pieceType, platformWidth, platform.x - camX, platform.y - camY)) continue;
-        }
+        if(heightTiles == 1 && m_groundBuilder.drawPlatformPiece(renderer, platform.platformType, platformWidth, platform.x - camX, platform.y - camY)) continue;
         if(!Cull::hit(view, platform.x, platform.y, widthTiles * tilePx, heightTiles * tilePx)) continue;
         const int firstX = std::clamp((int)std::floor((view.x - platform.x) / tilePx), 0, widthTiles - 1);
         const int lastX  = std::clamp((int)std::floor((view.x + view.w - platform.x) / tilePx), 0, widthTiles - 1);
@@ -215,7 +205,7 @@ void GameState::render(SDL_Renderer* renderer)  {
                                  ( platform.y+y * (TILE_SIZE * SCALE)) - camY,
                                  TILE_SIZE * SCALE, TILE_SIZE * SCALE};
 
-                SDL_RenderTexture(renderer, tileset, &src, &dst);
+                SDL_RenderTexture(renderer, m_tileset, &src, &dst);
             }
 
         }
@@ -324,7 +314,7 @@ void GameState::render(SDL_Renderer* renderer)  {
     if(!m_isDead) SDL_RenderTexture(renderer,m_playerNameTextue, nullptr,&playerNameDst);
 
 
-    m_blockBuilder.render(m_renderer, newArt ? kit.terrain() : m_tileset);
+    m_blockBuilder.render(m_renderer, m_tileset);
 
     // Group 2: foreground only, drawn after the player/blocks so it composites on top of them.
     Engine::Get().getPostProcessor().beginBloomGroup(m_renderer);
@@ -415,8 +405,7 @@ void GameState::render(SDL_Renderer* renderer)  {
 
     m_fxParticles.render(m_renderer);   // hit sparks / flashes (additive, glow via this bloom group)
 
-    if(newArt) kit.draw(renderer, ArtKit::Pass::FRONT, kitView);
-    else m_foregroundBuilder.render(m_renderer);
+    m_foregroundBuilder.render(renderer);
     m_ambientParticles.renderFront(m_renderer);
     m_ambience.renderFront(m_renderer);
     Engine::Get().getPostProcessor().endBloomGroup(m_renderer);
@@ -467,27 +456,6 @@ void GameState::render(SDL_Renderer* renderer)  {
     }
 }
 
-ArtKit::View GameState::artView(float camX, float camY) const {
-    const SDL_FRect& world = m_wallCollisionRect;
-    const float tile = TILE_SIZE * SCALE;
-    ArtKit::View v{};
-    v.camX = camX;
-    v.camY = camY;
-    v.centerCamX = world.x + (world.w - 1600.0f) * 0.5f;
-    // Boss levels: compose the art around the ARENA, so the locked fight camera sees it dead centre.
-    if(!m_bosses.empty() && m_bosses[0].hasArena){
-        const SDL_FRect& arena = m_bosses[0].arena;
-        v.centerCamX = std::clamp(arena.x + (arena.w - 1600.0f) * 0.5f,
-                                  world.x, std::max(world.x, world.x + world.w - 1600.0f));
-    }
-    v.lowestCamY = std::max(world.y, world.y + world.h + tile - 720.0f);   // same clamp as the follow camera
-    v.floorY = !m_grounds.empty() ? m_grounds.front().y
-                                  : world.y + std::ceil(world.h / tile) * tile - tile;   // bottom row of the room border
-    v.alternate = m_level == 22 || (m_level == 18 && !m_bosses.empty() && m_bosses[0].phase == BossPhase::PHASE_2);
-    v.boss = !m_bosses.empty();
-    v.climbs = m_level == 23;
-    return v;
-}
 
 // Footstep surface of the level (Z ... STEPS=, else snow / rain / leaves / grass / concrete from the weather + biome)
 static SoundType footstepSoundFor(StepSurface surface){
@@ -2237,8 +2205,6 @@ void GameState::setLevel(int level) {
     m_fruits.clear();
     m_enemies.clear();
     m_bosses.clear();
-    m_backgroundElements.clear();
-    m_foregroundElements.clear();
 
     m_levelLoader.loadLevel(level);
 
@@ -2251,28 +2217,19 @@ void GameState::setLevel(int level) {
     m_traps =m_levelLoader.getTraps();
     m_enemies =m_levelLoader.getEnemies();
     m_bosses =m_levelLoader.getBosses();
-    m_backgroundElements = m_levelLoader.getBackGroundElements();
-    m_foregroundElements = m_levelLoader.getForeGroundElements();
     m_wallCollisionRect=m_levelLoader.getWallCollisionRect();
 
     m_blockBuilder.init(m_blocks,TILE_SIZE,SCALE);
     m_fruitBuilder.init(m_fruits);
     m_trapBuilder.init(m_traps);
-    ArtKit::get().setLevel(m_renderer, level);   // level art; decor picks its relic pack from it
-    {   // decor art follows the level set: the level's 'O SET' line, else guessed from the background
-        DecorSet set = m_levelLoader.getDecorSet();
-        if(set == DecorSet::AUTO){
-            switch(AmbienceFx::biomeFromBackground(m_backgroundElements)){
-                case AmbienceBiome::BRIGHT_CAVE: set = DecorSet::MOSS_CAVE;  break;
-                case AmbienceBiome::STONE_CAVE:  set = DecorSet::STONE_CAVE; break;
-                case AmbienceBiome::MEADOWS:     set = DecorSet::PLAINS;     break;
-                case AmbienceBiome::SNOWY:       set = DecorSet::PEAK;       break;
-                case AmbienceBiome::FOREST:      set = DecorSet::WOODS;      break;
-            }
-            if(isAlienLevel(level)) set = DecorSet::ALIEN;
-        }
-        m_decorBuilder.init(m_levelLoader.getDecor(), set);
-    }
+    m_groundBuilder.loadArt(m_renderer, m_levelLoader.getArtSet());
+    m_tileset = m_groundBuilder.tileset() ? m_groundBuilder.tileset()      // walls, ground, platforms, blocks
+                                          : Engine::Get().getAssetManager().getTexture(TextureType::TILESET_SPRITE);
+    m_backgroundElements = m_levelLoader.getBackGroundElements();
+    m_backgroundBuilder.init(m_backgroundElements);
+    m_backgroundBuilder.setShade(m_levelLoader.getShade()[0], m_levelLoader.getShade()[1], m_levelLoader.getShade()[2]);
+    m_foregroundBuilder.init(m_levelLoader.getForeGroundElements());
+    m_decorBuilder.init(m_levelLoader.getDecor(), m_levelLoader.getArtSet());
     m_enemyBuilder.init(m_enemies);
     m_bossBuilder.init(m_bosses);
     m_bossWasAlive = m_bossBuilder.hasLivingBoss();
@@ -2284,10 +2241,7 @@ void GameState::setLevel(int level) {
         m_interactableBuilder.addRelic(i, DecorBuilder::reach(d), d.speaker.empty() ? "RELIC" : d.speaker,
                                        d.lines.empty() ? std::vector<std::string>{"The carving hums faintly."} : d.lines);
     }
-    GroundShapeBuilder builder;
-    m_wallShape = builder.build(m_grounds,TILE_SIZE,(int)SCALE);
-    m_backgroundBuilder.init(m_backgroundElements);
-    m_foregroundBuilder.init(m_foregroundElements);
+    m_wallShape = m_groundBuilder.build(m_grounds,TILE_SIZE,(int)SCALE);
     m_ambientParticles.init(m_renderer, AmbientParticles::themeFromBackground(m_backgroundElements));
     m_lighting.init(m_renderer);
     m_lighting.setLevel(m_levelLoader.getAmbient(), m_levelLoader.getLights());

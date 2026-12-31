@@ -72,21 +72,56 @@ T 2600.00 1100.00 SPIKE_BALL IDLE 2.50 0.50 250.00 CIRCLE ARC SOLID 250.00  true
 
 C 2900.00 300.00 256.00 256.00 NO_FLAG
 
-X 0 -100 1600 720 0.00 0.00 false GREENERY_SKY
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET moss
+X -225.11 0 2050.22 738.08 0 0 false NewArt/moss/01_depths.png repeat=2050.22 mood=FOREST
+X -185.11 1.4 2050.22 738.08 0.05 0.01 false NewArt/moss/02_vault.png repeat=2050.22 mirror
+X -185.11 1.4 2050.22 738.08 0.05 0.01 false NewArt/moss/03_daylight.png repeat=2050.22 mirror
+X -105.11 4.2 2050.22 738.08 0.15 0.04 false NewArt/moss/04_cascades.png repeat=2050.22 mirror
+X -105.11 4.2 2050.22 738.08 0.15 0.04 true NewArt/moss/water_motion.png repeat=2050.22 anim=20,4,50 mirror
+X -105.11 4.2 2050.22 738.08 0.15 0.04 false NewArt/moss/05_spray.png repeat=2050.22 mirror
+X -25.11 7 2050.22 738.08 0.25 0.06 false NewArt/moss/06_archways.png repeat=2050.22 mirror
+X -25.11 7 2050.22 738.08 0.25 0.06 false NewArt/moss/07_glowworms.png repeat=2050.22 mirror
+X 54.89 9.8 2050.22 738.08 0.35 0.09 false NewArt/moss/08_overhang.png repeat=2050.22 mirror
+X 174.89 14 2050.22 738.08 0.5 0.12 false NewArt/moss/09_lakeshore.png repeat=2050.22 mirror
+Y 654.89 112 2050.22 738.08 1.1 1 false NewArt/moss/10_foreground.png repeat=2050.22 fade=-8,280
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
-X 0 -100 1822 820 0.03 0.01 false GREENERY_MOUNTAINS
-X 1822 -100 1822 820 0.03 0.01 false GREENERY_MOUNTAINS
 
-X 0 -50 1600 720 0.25 0.10 false GREENERY_TREES
-X 1600 -50 1600 720 0.25 0.10 false GREENERY_TREES
-X 3200 -50 1600 720 0.25 0.10 false GREENERY_TREES
 
-X 0 -300 2488 1120 0.50 0.25 false GREENERY_TREES
-X 2488 -300 2488 1120 0.50 0.25 false GREENERY_TREES
 
 
 # decorative test props (4th one floats: jump and down slash it)
-O 220 640 1
-O 300 640 2
-O 420 640 3 FLIP
-O 540 520 4
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 316 640 7
+O 503 640 11 FLIP SAY S T R A T A   L a y e r   o n   l a y e r   o f   q u i e t   y e a r s . | T h e   n e w e s t   o n e   i s   s t i l l   w e t .
+O 721 640 1
+O 810 640 4 FLIP
+O 893 640 6 FLIP
+O 1213 640 9 SAY A M M O N I T E   A n   a m m o n i t e ,   c u r l e d   i n   s t o n e . | T h e r e   w a s   a   s e a   h e r e   b e f o r e   t h e r e   w a s   a   c a v e .
+O 1238 376 8
+O 1340 216 2
+O 1427 640 2
+O 1623 640 5 FLIP
+O 1663 296 6 FLIP
+O 1683 136 7
+O 1754 640 3 FLIP
+O 1923 640 10 FLIP SAY C A S C A D E   W a t e r   h a s   f a l l e n   o v e r   t h i s   t a b l e t   l o n g e r   t h a n   a n y o n e   c a n   c o u n t .
+O 2094 640 8
+O 2184 640 4 FLIP
+O 2264 640 3
+O 2359 640 7
+O 2518 56 8
+O 2620 -104 3
+O 2633 640 12 SAY N E E D L E   A   n e e d l e   o f   r o c k   p o i n t s   d o w n . | S o m e t h i n g   b e l o w   i s   c a l l i n g   i t .
+O 2781 640 5
+O 2878 640 2
+O 2943 -24 4
+O 2981 640 1
+O 3373 -184 6
+O 3798 -264 5 FLIP

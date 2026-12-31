@@ -3,7 +3,8 @@
 //
 
 #pragma once
-#include "level/ArtKit.h"
+#include "level/BackGroundBuilder.h"
+#include "level/ForeGroundBuilder.h"
 #include <SDL3/SDL.h>
 
 #include <SDL3_ttf/SDL_ttf.h>
@@ -29,8 +30,6 @@
 #include "level/Interactables.h"
 #include "level/BlockShapeBuilder.h"
 #include "level/CheckPoint.h"
-#include "level/BackGroundBuilder.h"
-#include "level/ForeGroundBuilder.h"
 #include "level/LevelLoader/LevelLoader.h"
 
 #define LOG_TAG "GameState"
@@ -301,8 +300,10 @@ private:
     SDL_Texture* m_redSkin           = nullptr;
     SDL_Texture* m_greenSkin         = nullptr;
     SDL_Texture* m_tileset           = nullptr;
-    ArtKit::View artView(float camX, float camY) const;
-    SDL_Texture* m_backGround        = nullptr;
+    BackGroundBuilder m_backgroundBuilder;
+    ForeGroundBuilder m_foregroundBuilder;
+    GroundShapeBuilder m_groundBuilder;
+    std::vector<BackGroundElement> m_backgroundElements;
     TTF_Font*    m_font              = nullptr;
 
     //sprites
@@ -318,8 +319,6 @@ private:
     std::vector<Trap> m_traps;
     std::vector<Enemy> m_enemies;
     std::vector<Block> m_blocks;
-    std::vector<BackGroundElement> m_backgroundElements;
-    std::vector<ForeGroundElement> m_foregroundElements;
     std::vector<PrecomputedWallTile> m_wallTiles;
 
     SDL_FRect  m_wallCollisionRect{0.00f};
@@ -341,8 +340,6 @@ private:
     InteractableBuilder m_interactableBuilder;
     GroundShape m_wallShape;
     BlockBuilder m_blockBuilder;
-    BackGroundBuilder m_backgroundBuilder;
-    ForeGroundBuilder m_foregroundBuilder;
     ParticleSystem m_particleSystem;
     ParticleSystem m_fxParticles;          // hit sparks/flashes: drawn AFTER enemies + player so they sit on top
     AmbientParticles m_ambientParticles;

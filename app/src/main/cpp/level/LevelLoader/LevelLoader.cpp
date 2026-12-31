@@ -85,11 +85,11 @@ void LevelLoader::parseLine(const std::string& line) {
         case 'R':
             parseWallCollisionRect(stream);
             break;
-        case 'X':
-            parseBackGround(stream);
-            break;
         case 'Y':
-            parseForeGround(stream);
+            parseLayer(stream, true);
+            break;
+        case 'X':
+            parseLayer(stream, false);
             break;
         case 'D':
             parseAmbient(stream);
@@ -249,47 +249,52 @@ void LevelLoader::parseFruits(std::istringstream& ss) {
     m_fruits.emplace_back(x,y,type);
 }
 
-void LevelLoader::parseBackGround(std::istringstream& ss){
-    float x=0.00f,y=0.00f,w = 0.00f,h=0.00f;
-    float parallaxFactorX=0.00f, parallaxFactorY=0.00f;
-    std::string typeStr;
-    bool isAnimated = false;
-    ss>>x>>y>>w>>h>>parallaxFactorX>>parallaxFactorY>>std::boolalpha>>isAnimated>>typeStr;
-
-    BackGroundType type = toBackGroundType(typeStr);
-    if(type == BackGroundType::NONE){
-        LOGI("invalid type for background");
-        return;
-    }
-    m_backGroundElements.emplace_back(x,y,w,h,parallaxFactorX,parallaxFactorY,isAnimated,type);
-}
-
-void LevelLoader::parseForeGround(std::istringstream &ss) {
-    float x=0.00f,y=0.00f,w = 0.00f,h=0.00f;
-    float parallaxFactorX=0.00f, parallaxFactorY=0.00f;
-    std::string typeStr;
-    bool isAnimated = false;
-    ss>>x>>y>>w>>h>>parallaxFactorX>>parallaxFactorY>>std::boolalpha>>isAnimated>>typeStr;
-
-    ForeGroundType type = toForeGroundType(typeStr);
-    if(type == ForeGroundType::NONE){
-        LOGI("invalid type for background");
-        return;
-    }
-    m_foreGroundElements.emplace_back(x,y,w,h,parallaxFactorX,parallaxFactorY,isAnimated,type);
-}
-
 // O x y variant [FLIP] [BREAKABLE|UNBREAKABLE]   |   O SET <level set>
 // variant 1-8 = props (breakable by default), 9-12 = monuments (interactable, unbreakable by default)
+// X SET <folder>  |  X SHADE y0 y1 cameraY
+// X|Y x y w h parallaxX parallaxY animated file [repeat= anim= drift= bob= mirror over=terrain fade= travel= boss2= mood=]
+void LevelLoader::parseLayer(std::istringstream& ss, bool foreground){
+    std::string first;
+    if(!(ss >> first)) return;
+    if(first == "SET"){ ss >> m_artSet; return; }
+    if(first == "SHADE"){ ss >> m_shade[0] >> m_shade[1] >> m_shade[2]; return; }
+    BackGroundElement e;
+    std::istringstream head(first);
+    std::string animated;
+    if(!(head >> e.rect.x) || !(ss >> e.rect.y >> e.rect.w >> e.rect.h >> e.parallaxFloatX >> e.parallaxFloatY >> animated >> e.file)
+       || e.file.find('.') == std::string::npos){
+        LOGE("Bad layer line (x y w h parallaxX parallaxY animated file)");
+        return;
+    }
+    e.isAnimated = animated == "true";
+    std::string option;
+    while(ss >> option){
+        const size_t eq = option.find('=');
+        const std::string key = option.substr(0, eq);
+        std::string value = eq == std::string::npos ? "" : option.substr(eq + 1);
+        if(key == "mood"){ e.mood = value; continue; }
+        if(key == "boss2"){ e.boss2File = value; continue; }
+        if(key == "over"){ e.overTerrain = value == "terrain"; continue; }
+        if(key == "mirror"){ e.mirrorUp = true; continue; }
+        for(char& c : value) if(c == ',') c = ' ';
+        std::istringstream v(value);
+        if(key == "repeat") v >> e.repeat;
+        else if(key == "crop") v >> e.cropW >> e.cropH;
+        else if(key == "anim") v >> e.frames >> e.cols >> e.frameMs;
+        else if(key == "drift") v >> e.drift;
+        else if(key == "bob") v >> e.bob;
+        else if(key == "fade") v >> e.fadeFromCamY >> e.fadeDistance;
+        else if(key == "travel"){ v >> e.travelRows; v >> e.travelFromCamY >> e.travelDistance; }
+        else LOGE("Unknown layer option: %s", option.c_str());
+    }
+    if(e.cols < 1) e.cols = 1;
+    if(e.repeat < 0.0f) e.repeat = 0.0f;
+    (foreground ? m_foreGroundElements : m_backGroundElements).push_back(e);
+}
+
 void LevelLoader::parseDecor(std::istringstream& ss) {
     std::string first;
     if(!(ss >> first)) return;
-    if(first == "SET"){
-        std::string name;
-        ss >> name;
-        m_decorSet = toDecorSet(name);
-        return;
-    }
     Decor d;
     int variant = 0;
     std::istringstream xs(first);
@@ -683,7 +688,10 @@ void LevelLoader::loadLevel(int level) {
     m_lights.clear();
     m_darkRooms.clear();
     m_decor.clear();
-    m_decorSet = DecorSet::AUTO;
+    m_backGroundElements.clear();
+    m_foreGroundElements.clear();
+    m_artSet.clear();
+    m_shade[0] = m_shade[1] = m_shade[2] = 0.0f;
     m_enemies.clear();
     m_interactables.clear();
     m_secretDoors.clear();

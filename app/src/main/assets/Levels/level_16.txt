@@ -36,22 +36,25 @@ K 3350.00 360.00 SHAFT_BRONTOS
 
 C 3640.00 376.00 256.00 256.00 NO_FLAG
 
-X 0.00 0.00 1600.00 720.00 0.00 0.00 false CAVE_SKY
-X 0.00 -185.60 2000.00 900.00 0.05 0.05 false CAVE_FAR_OBJECT1
-X 2000.00 -185.60 2000.00 900.00 0.05 0.05 false CAVE_FAR_OBJECT1
-X 0.00 -196.80 2160.00 972.00 0.15 0.15 false CAVE_FAR_OBJECT2
-X 2160.00 -196.80 2160.00 972.00 0.15 0.15 false CAVE_FAR_OBJECT2
-X 0.00 -298.00 2400.00 1080.00 0.25 0.25 false CAVE_FAR_OBJECT3
-X 2400.00 -298.00 2400.00 1080.00 0.25 0.25 false CAVE_FAR_OBJECT3
-X 0.00 -309.20 2400.00 1080.00 0.35 0.35 false CAVE_FAR_OBJECT4
-X 2400.00 -309.20 2400.00 1080.00 0.35 0.35 false CAVE_FAR_OBJECT4
-X 4800.00 -309.20 2400.00 1080.00 0.35 0.35 false CAVE_FAR_OBJECT4
-X 0.00 -416.00 2560.00 1152.00 0.50 0.50 false CAVE_FAR_OBJECT5
-X 2560.00 -416.00 2560.00 1152.00 0.50 0.50 false CAVE_FAR_OBJECT5
-X 5120.00 -416.00 2560.00 1152.00 0.50 0.50 false CAVE_FAR_OBJECT5
-Y 0.00 -973.20 2400.00 1692.00 1.10 1.10 false CAVE_NEAR_OBJECT
-Y 2400.00 -973.20 2400.00 1692.00 1.10 1.10 false CAVE_NEAR_OBJECT
-Y 4800.00 -973.20 2400.00 1692.00 1.10 1.10 false CAVE_NEAR_OBJECT
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET shaft
+X -303.45 0 2206.9 794.48 0 0 false NewArt/shaft/01_depths.png repeat=2206.9 mood=CAVE
+X -183.45 0 2206.9 794.48 0.05 0 false NewArt/shaft/02_distant_shafts.png repeat=2206.9
+X 56.55 0 2206.9 794.48 0.15 0 false NewArt/shaft/03_galleries.png repeat=2206.9
+X 56.55 0 2206.9 794.48 0.15 0 false NewArt/shaft/04_skylight.png repeat=2206.9
+X 176.55 0 2206.9 794.48 0.2 0 false NewArt/shaft/05_workings.png repeat=2206.9
+X 296.55 0 2206.9 794.48 0.25 0 false NewArt/shaft/06_headframe.png repeat=2206.9
+X 1223.45 22.07 353.1 617.93 0.25 0 true NewArt/shaft/hoist.png repeat=2206.9 anim=80,10,100
+X 536.55 0 2206.9 794.48 0.35 0 false NewArt/shaft/07_portal.png repeat=2206.9
+X 536.55 0 2206.9 794.48 0.35 0 true NewArt/shaft/dust.png repeat=2206.9 anim=20,4,50
+X 896.55 0 2206.9 794.48 0.5 0 false NewArt/shaft/08_haulage.png repeat=2206.9
+Y 2336.55 0 2206.9 794.48 1.1 0 false NewArt/shaft/09_foreground.png repeat=2206.9
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
 D 0.50 100 250
 L 500 456 440 255 170 90 1.0 0.35 1
@@ -59,8 +62,6 @@ L 1300 356 440 255 200 120 1.0 0.1 1
 L 2000 236 440 255 170 90 1.0 0.35 1
 L 2800 436 440 255 200 120 1.0 0.1 1
 L 3500 386 440 255 170 90 1.0 0.35 1
-
-O SET WOODEN_SHAFT
 # --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
 O 410 576 11 SAY HOIST_LOCK The great lift was locked from above.|Nobody came back down to open it.
 O 634 456 7 FLIP

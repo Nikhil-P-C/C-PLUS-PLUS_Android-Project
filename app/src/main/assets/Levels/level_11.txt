@@ -35,28 +35,25 @@ K 3335.00 490.00 MOSS_LUMINOUS_WYRM
 
 C 3640.00 376.00 256.00 256.00 NO_FLAG
 
-X 0.00 0.00 1600.00 720.00 0.00 0.00 false CAVE_SKY
-X 0.00 -185.60 2000.00 900.00 0.05 0.05 false CAVE_FAR_OBJECT1
-X 2000.00 -185.60 2000.00 900.00 0.05 0.05 false CAVE_FAR_OBJECT1
-X 0.00 -185.60 2000.00 900.00 0.05 0.05 false CAVE_FAR_LIGHT1
-X 2000.00 -185.60 2000.00 900.00 0.05 0.05 false CAVE_FAR_LIGHT1
-X 0.00 -196.80 2160.00 972.00 0.15 0.15 false CAVE_FAR_OBJECT2
-X 2160.00 -196.80 2160.00 972.00 0.15 0.15 false CAVE_FAR_OBJECT2
-X 0.00 -196.80 2160.00 972.00 0.15 0.15 false CAVE_FAR_LIGHT2
-X 2160.00 -196.80 2160.00 972.00 0.15 0.15 false CAVE_FAR_LIGHT2
-X 0.00 -298.00 2400.00 1080.00 0.25 0.25 false CAVE_FAR_OBJECT3
-X 2400.00 -298.00 2400.00 1080.00 0.25 0.25 false CAVE_FAR_OBJECT3
-X 0.00 -298.00 2400.00 1080.00 0.25 0.25 false CAVE_FAR_LIGHT3
-X 2400.00 -298.00 2400.00 1080.00 0.25 0.25 false CAVE_FAR_LIGHT3
-X 0.00 -309.20 2400.00 1080.00 0.35 0.35 false CAVE_FAR_OBJECT4
-X 2400.00 -309.20 2400.00 1080.00 0.35 0.35 false CAVE_FAR_OBJECT4
-X 4800.00 -309.20 2400.00 1080.00 0.35 0.35 false CAVE_FAR_OBJECT4
-X 0.00 -416.00 2560.00 1152.00 0.50 0.50 false CAVE_FAR_OBJECT5
-X 2560.00 -416.00 2560.00 1152.00 0.50 0.50 false CAVE_FAR_OBJECT5
-X 5120.00 -416.00 2560.00 1152.00 0.50 0.50 false CAVE_FAR_OBJECT5
-Y 0.00 -973.20 2400.00 1692.00 1.10 1.10 false CAVE_NEAR_OBJECT
-Y 2400.00 -973.20 2400.00 1692.00 1.10 1.10 false CAVE_NEAR_OBJECT
-Y 4800.00 -973.20 2400.00 1692.00 1.10 1.10 false CAVE_NEAR_OBJECT
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET moss
+X -308.23 0 2216.45 797.92 0 0 false NewArt/moss/01_depths.png repeat=2216.45 mood=CAVE_LIGHT
+X -188.23 0 2216.45 797.92 0.05 0 false NewArt/moss/02_vault.png repeat=2216.45
+X -188.23 0 2216.45 797.92 0.05 0 false NewArt/moss/03_daylight.png repeat=2216.45
+X 51.77 0 2216.45 797.92 0.15 0 false NewArt/moss/04_cascades.png repeat=2216.45
+X 51.77 0 2216.45 797.92 0.15 0 true NewArt/moss/water_motion.png repeat=2216.45 anim=20,4,50
+X 51.77 0 2216.45 797.92 0.15 0 false NewArt/moss/05_spray.png repeat=2216.45
+X 291.77 0 2216.45 797.92 0.25 0 false NewArt/moss/06_archways.png repeat=2216.45
+X 291.77 0 2216.45 797.92 0.25 0 false NewArt/moss/07_glowworms.png repeat=2216.45
+X 531.77 0 2216.45 797.92 0.35 0 false NewArt/moss/08_overhang.png repeat=2216.45
+X 891.77 0 2216.45 797.92 0.5 0 false NewArt/moss/09_lakeshore.png repeat=2216.45
+Y 2331.77 0 2216.45 797.92 1.1 0 false NewArt/moss/10_foreground.png repeat=2216.45
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
 D 0.45 100 250
 L 500 456 440 90 255 170 1.0 0.35 1
@@ -64,5 +61,18 @@ L 1300 356 440 140 230 255 1.0 0.1 1
 L 2000 236 440 90 255 170 1.0 0.35 1
 L 2800 436 440 140 230 255 1.0 0.1 1
 L 3500 386 440 90 255 170 1.0 0.35 1
-
-O SET MOSS_CAVE
+# --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
+O 410 576 10 FLIP SAY C A S C A D E   W a t e r   h a s   f a l l e n   o v e r   t h i s   t a b l e t   l o n g e r   t h a n   a n y o n e   c a n   c o u n t .
+O 658 456 7
+O 936 576 11 FLIP SAY S T R A T A   L a y e r   o n   l a y e r   o f   q u i e t   y e a r s . | T h e   n e w e s t   o n e   i s   s t i l l   w e t .
+O 1014 336 3
+O 1234 576 3
+O 1400 576 9 SAY A M M O N I T E   A n   a m m o n i t e ,   c u r l e d   i n   s t o n e . | T h e r e   w a s   a   s e a   h e r e   b e f o r e   t h e r e   w a s   a   c a v e .
+O 1616 456 8 FLIP
+O 1789 576 1
+O 1926 576 12 FLIP SAY N E E D L E   A   n e e d l e   o f   r o c k   p o i n t s   d o w n . | S o m e t h i n g   b e l o w   i s   c a l l i n g   i t .
+O 1964 356 6
+O 2268 576 2
+O 2433 576 4
+O 2523 576 6
+O 3776 576 5 FLIP

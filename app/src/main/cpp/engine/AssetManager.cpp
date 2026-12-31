@@ -399,8 +399,6 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::RED_SKIN,"sheets/DinoSprites - mort.png");
     loadTexture(TextureType::GREEN_SKIN,"sheets/DinoSprites - vita.png");
     loadTexture(TextureType::TILESET_SPRITE,"Platforms/Terrain.png");
-    loadTexture(TextureType::DECOR_SHEET,"Decor/decor_sheet.png");
-    loadTexture(TextureType::BG_SKY,"Background/orig.png");
     loadTexture(TextureType::BG_CONFETTI,"misc/bg.png");
     loadTexture(TextureType::BG_CONFETTI_ANIMATED,"menu-animate.png");
     loadTexture(TextureType::EDIT_MENU_TILE,"menu/editMenu.png");
@@ -464,13 +462,6 @@ void AssetManager::init(SDL_Renderer *renderer,MIX_Mixer* mixer) {
     loadTexture(TextureType::CHECKPOINT_FLAG_OUT,"CheckPoint/Checkpoint (Flag Out) (64x64).png");
     loadTexture(TextureType::CHECKPOINT_FLAG_NO,"CheckPoint/Checkpoint (No Flag).png");
     loadTexture(TextureType::TRANSITION,"misc/Transition.png");
-    loadTexture(TextureType::BG_GREENERY_SKY,"Background/Greenery/greenery_sky.png");
-    loadTexture(TextureType::BG_GREENERY_MOUNTAINS,"Background/Greenery/greenery_mountains.png");
-    loadTexture(TextureType::BG_GREENERY_TREES,"Background/Greenery/greenery_trees.png");
-    loadTexture(TextureType::BG_CAVE_SKY,"Background/Cave/cave_sky.png");
-    loadTexture(TextureType::BG_CAVE_FAR_LIGHT1,"Background/Cave/far_light1.png");
-    loadTexture(TextureType::BG_CAVE_FAR_LIGHT2,"Background/Cave/far_light2.png");
-    loadTexture(TextureType::BG_CAVE_FAR_LIGHT3,"Background/Cave/far_light3.png");
 
     loadTexture(TextureType::PLAYER_DOUBLE_JUMP, "Skill/broken_wings.png");
     loadTexture(TextureType::ATTACK_PLAYER_SLASH,"Attacks/slash.png");

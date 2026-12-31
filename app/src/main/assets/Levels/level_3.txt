@@ -10,37 +10,36 @@ T 800.00 200.00 TRAMPOLINE IDLE 0 0 250.00 AUTO LINE TRIGGER
 C 2900.00 300.00 256.00 256.00 NO_FLAG
 
 
-X 0.00 -40.00 1600 720 0.00 0.00 false MEADOWS_SKY
-X -100.00 0.00 1600 720 0.05 0.00 false MEADOWS_CLOUD
-X 1500.00 0.00 1600 720 0.05 0.00 false MEADOWS_CLOUD
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET meadows
+X -225.11 0 2050.22 738.08 0 0 false NewArt/meadows/01_sky.png repeat=2050.22 mood=MEADOWS
+X -185.11 2.2 2050.22 738.08 0.05 0.01 false NewArt/meadows/02_clouds.png repeat=2050.22 mirror
+X -145.11 4.4 2050.22 738.08 0.1 0.03 false NewArt/meadows/03_peaks.png repeat=2050.22 mirror
+X -97.11 7.04 2050.22 738.08 0.16 0.04 false NewArt/meadows/04_lake.png repeat=2050.22 mirror
+X -49.11 9.68 2050.22 738.08 0.22 0.06 false NewArt/meadows/05_shore.png repeat=2050.22 mirror
+X 6.89 12.76 2050.22 738.08 0.29 0.07 false NewArt/meadows/06_cherry.png repeat=2050.22 mirror
+X 6.89 12.76 2050.22 738.08 0.29 0.07 false NewArt/meadows/07_hills.png repeat=2050.22 mirror
+X 493.82 112.71 1025.11 369.04 0.29 0.07 true NewArt/meadows/petals.png repeat=2050.22 anim=40,5,50
+X 126.89 19.36 2050.22 738.08 0.44 0.11 false NewArt/meadows/08_spruce.png repeat=2050.22 mirror
+X 270.89 27.28 2050.22 738.08 0.62 0.15 false NewArt/meadows/09_flowers.png repeat=2050.22 mirror
+X 270.89 457.83 2050.22 205.02 0.62 0.15 true NewArt/meadows/wind.png repeat=2050.22 anim=40,2,50
+Y 670.89 176 2050.22 738.08 1.12 1 false NewArt/meadows/10_foreground.png repeat=2050.22
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
-X 0.00 -25.00 1600.00 720 0.10 0.10 false MEADOWS_FAR_PLAIN
-X 1600.00 -25.00 1600.00 720 0.10 0.10 false MEADOWS_FAR_PLAIN
-X 3200.00 -25.00 1600.00 720 0.10 0.10 false MEADOWS_FAR_PLAIN
-
-
-X -200.00 -50.00 1600.00 720 0.25 0.25 false MEADOWS_FLOWER_FIELD
-X 1400.00 -50.00 1600.00 720 0.25 0.25 false MEADOWS_FLOWER_FIELD
-X 3000.00 -50.00 1600.00 720 0.25 0.25 false MEADOWS_FLOWER_FIELD
-
-X 0.00 0.00 1600.00 720 0.50 0.50 false MEADOWS_FLOWER_FIELD
-X 1600.00 0.00 1600.00 720 0.50 0.50 false MEADOWS_FLOWER_FIELD
-X 3200.00 0.00 1600.00 720 0.50 0.50 false MEADOWS_FLOWER_FIELD
 
 
 
 
-Y -500 -150 2400 1080 1.50 1.50 false MEADOWS_NEAR_FLOWERS
-Y 1900 -150 2400 1080 1.50 1.50 false MEADOWS_NEAR_FLOWERS
-Y 4300 -150 2400 1080 1.50 1.50 false MEADOWS_NEAR_FLOWERS
 
-Y -1000 -100 2400 1080 1.60 1.60 false MEADOWS_NEAR_FLOWERS
-Y 1400 -100 2400 1080 1.60 1.60 false MEADOWS_NEAR_FLOWERS
-Y 3800 -100 2400 1080 1.60 1.60 false MEADOWS_NEAR_FLOWERS
 
-Y 0 -350 3200 1440 2.00 2.00 false MEADOWS_NEAR_FLOWERS
-Y 3200 -350 3200 1440 2.00 2.00 false MEADOWS_NEAR_FLOWERS
-Y 6400 -350 3200 1440 2.00 2.00 false MEADOWS_NEAR_FLOWERS
+
+
+
 
 D 0.10 100 250
 # --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---

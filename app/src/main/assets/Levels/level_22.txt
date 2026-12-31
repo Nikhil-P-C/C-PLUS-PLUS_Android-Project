@@ -34,22 +34,32 @@ K 3365.00 350.00 MOUNTAIN_BROTHER
 
 C 3640.00 376.00 256.00 256.00 NO_FLAG
 
-X 0.00 -100.00 1600.00 720.00 0.00 0.00 false GREENERY_SKY
-X 0.00 -101.76 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 1822.00 -101.76 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 0.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 1822.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 3644.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-Y -500.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 1900.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 4300.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 6700.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET mountain
+X -257.85 0 2115.7 761.65 0 0 false NewArt/mountain/01_sky_overcast.png repeat=2115.7 mood=FOREST
+X -161.85 0 2115.7 761.65 0.04 0 false NewArt/mountain/02_clouds_overcast.png repeat=2115.7
+X -73.05 0 2115.7 761.65 0.08 0 false NewArt/mountain/03_summits_overcast.png repeat=2115.7
+X 10.95 0 2115.7 761.65 0.11 0 false NewArt/mountain/04_massif_overcast.png repeat=2115.7
+X 102.15 0 2115.7 761.65 0.15 0 false NewArt/mountain/05_mist_overcast.png repeat=2115.7
+X 234.15 0 2115.7 761.65 0.2 0 false NewArt/mountain/06_gorge_overcast.png repeat=2115.7
+X 438.15 0 2115.7 761.65 0.29 0 false NewArt/mountain/07_viaduct_overcast.png repeat=2115.7
+X 1104 150.74 423.14 158.68 0.26 0 true NewArt/mountain/flight.png repeat=2115.7 anim=40,8,50 drift=264.46 bob=34.38
+X 774.15 0 2115.7 761.65 0.43 0 false NewArt/mountain/08_bluffs.png repeat=2115.7
+X 1134.15 0 2115.7 761.65 0.58 0 false NewArt/mountain/09_pines.png repeat=2115.7
+X 1470.15 380.83 2115.7 269.75 0.72 0 true NewArt/mountain/wind.png repeat=2115.7 anim=40,2,50
+X 2142.15 0 2115.7 888.6 1 1 false NewArt/mountain/floor.png repeat=2115.7 over=terrain
+X SHADE 576.53 661.16 0
+Y 2430.15 0 2115.7 761.65 1.12 1 false NewArt/mountain/10_rim.png repeat=2115.7
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
 Z SNOW=0.6 AURORA=1.5 AURORACOLOR=90,255,210 WIND=0.4
 
 D 0.10 100 250
-
-O SET MOUNTAIN
 # --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
 O 410 576 11 FLIP SAY COMPASS It points where the storm will come from, not where you want to go.
 O 645 456 2 FLIP

@@ -7,6 +7,9 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <vector>
+#include <SDL3/SDL.h>
+#include <vector>
+#include "engine/Engine.h"
 #include "level/BackGroundBuilder.h"
 
 enum class AmbientTheme {

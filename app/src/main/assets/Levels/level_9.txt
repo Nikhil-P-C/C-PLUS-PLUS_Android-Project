@@ -30,16 +30,29 @@ I 300.00 560.00 64.00 208.00 GUIDE Welcome to the Mountain test level. Press E (
 
 C 2900.00 520.00 256.00 256.00 NO_FLAG
 
-X 0.00 -100.00 1600.00 720.00 0.00 0.00 false GREENERY_SKY
-X 0.00 -100.00 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 1822.00 -100.00 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 0.00 -100.00 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 1822.00 -100.00 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 3644.00 -100.00 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET mountain
+X -200 -13 2000 720 0 0 false NewArt/mountain/01_sky.png repeat=2000 mood=FOREST
+X -168 -11.24 2000 720 0.04 0.01 false NewArt/mountain/02_clouds.png repeat=2000 mirror
+X -138.4 -9.61 2000 720 0.08 0.02 false NewArt/mountain/03_summits.png repeat=2000 mirror
+X -110.4 -8.07 2000 720 0.11 0.03 false NewArt/mountain/04_massif.png repeat=2000 mirror
+X -80 -6.4 2000 720 0.15 0.04 false NewArt/mountain/05_mist.png repeat=2000 mirror
+X -36 -3.98 2000 720 0.2 0.05 false NewArt/mountain/06_gorge.png repeat=2000 mirror
+X 32 -0.24 2000 720 0.29 0.07 false NewArt/mountain/07_viaduct.png repeat=2000 mirror
+X 705.5 140.94 400 150 0.26 0.07 true NewArt/mountain/flight.png repeat=2000 anim=40,8,50 drift=250 bob=32.5
+X 144 5.92 2000 720 0.43 0.11 false NewArt/mountain/08_bluffs.png repeat=2000 mirror
+X 264 12.52 2000 720 0.58 0.14 false NewArt/mountain/09_pines.png repeat=2000 mirror
+X 376 378.68 2000 255 0.72 0.18 true NewArt/mountain/wind.png repeat=2000 anim=40,2,50
+X 600 163 2000 840 1 1 false NewArt/mountain/floor.png repeat=2000 over=terrain
+X SHADE 532 612 176
+Y 696 163 2000 720 1.12 1 false NewArt/mountain/10_rim.png repeat=2000
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
-Y -500 -150 2400 1080 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 1900 -150 2400 1080 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 4300 -150 2400 1080 1.50 1.50 false GREENERY_NEAR_GRASS
 
 D 0.10 100 250
 Z SNOW=0.8 WIND=1.2 GUST=1 FOG=0.12

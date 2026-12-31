@@ -41,16 +41,28 @@ K 3410.00 370.00 PEAK_THE_PREACHER
 # the exit sits in the UPPER arena (376 - 3840), where the Preacher dies
 C 3640.00 -3464.00 256.00 256.00 NO_FLAG
 
-X 0.00 -100.00 1600.00 720.00 0.00 0.00 false GREENERY_SKY
-X 0.00 -101.76 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 1822.00 -101.76 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 0.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 1822.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 3644.00 -108.80 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-Y -500.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 1900.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 4300.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 6700.00 -414.00 2400.00 1080.00 1.50 1.50 false GREENERY_NEAR_GRASS
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET peak_boss
+X -257.85 0 2115.7 761.65 0 0 false NewArt/peak_boss/01_sky.png repeat=2115.7 travel=402,0,3840 mood=FOREST
+X -169.05 0 2115.7 761.65 0.04 0 false NewArt/peak_boss/02_cirrus.png repeat=2115.7 travel=474,0,3840
+X -56.25 0 2115.7 761.65 0.08 0 false NewArt/peak_boss/03_clouds.png repeat=2115.7 travel=550,0,3840
+X 70.95 0 2115.7 761.65 0.14 0 false NewArt/peak_boss/04_sanctuary.png repeat=2115.7 travel=662,0,3840
+X 150.15 0 2115.7 761.65 0.17 0 false NewArt/peak_boss/05_orrery.png repeat=2115.7 travel=780,0,3840
+X 270.15 0 2115.7 761.65 0.22 0 false NewArt/peak_boss/06_haze.png repeat=2115.7 travel=854,0,3840
+X 486.15 0 2115.7 761.65 0.31 0 false NewArt/peak_boss/07_bells.png repeat=2115.7 travel=1010,0,3840
+X 822.15 0 2115.7 761.65 0.45 0 false NewArt/peak_boss/08_ruins.png repeat=2115.7 travel=1190,0,3840
+X 1110.15 0 2115.7 761.65 0.57 0 false NewArt/peak_boss/09_chains.png repeat=2115.7 travel=1360,0,3840
+X 1230.15 0 1057.85 761.65 0.62 0 true NewArt/peak_boss/embers.png repeat=1057.85 anim=30,5,50
+X 1614.15 407.27 2115.7 243.31 0.78 1 true NewArt/peak_boss/wind.png repeat=2115.7 anim=40,2,50
+X 2142.15 0 2115.7 888.6 1 1 false NewArt/peak_boss/floor.png repeat=2115.7 over=terrain
+X SHADE 576.53 661.16 0
+Y 2430.15 0 2115.7 761.65 1.12 1 false NewArt/peak_boss/10_foreground.png repeat=2115.7
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
 D 0.35 100 250
 L 500 352 420 255 110 90 0.9 0.3 1
@@ -58,8 +70,6 @@ L 1300 352 420 255 110 90 0.9 0.3 1
 L 2000 352 420 255 110 90 0.9 0.3 1
 L 2800 352 420 255 110 90 0.9 0.3 1
 L 3500 352 420 255 110 90 0.9 0.3 1
-
-O SET PEAK
 # --- relics: 4 monuments (9-12) + breakable props (1-8), written by tools/place_relics.py ---
 O 410 576 9 FLIP SAY ECLIPSE He preached that the sun would close its eye.
 O 936 576 12 FLIP SAY HATCHLINGS Small tracks follow large ones, then walk on alone.

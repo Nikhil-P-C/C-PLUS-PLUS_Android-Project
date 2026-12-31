@@ -30,16 +30,29 @@ I 300.00 560.00 64.00 208.00 GUIDE Welcome to the Peak test level. Press E (or t
 
 C 2900.00 520.00 256.00 256.00 NO_FLAG
 
-X 0.00 -100.00 1600.00 720.00 0.00 0.00 false GREENERY_SKY
-X 0.00 -100.00 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 1822.00 -100.00 1822.00 820.00 0.03 0.01 false GREENERY_MOUNTAINS
-X 0.00 -100.00 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 1822.00 -100.00 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
-X 3644.00 -100.00 1822.00 820.00 0.15 0.05 false GREENERY_MOUNTAINS
+# X = background line, Y = foreground line; drawn in file order.
+#   x y w h parallaxX parallaxY animated file [options]      screen position = x - cameraX*parallaxX (same for y)
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  crop=w,h  over=terrain  fade=camY,distance
+#            travel=rows[,camY,distance]  boss2=file
+#   X SET <art folder> = terrain tiles, platforms, relics.  mood=CAVE_LIGHT|CAVE|MEADOWS|FOREST = ambience
+X SET peak_early
+X -200 -13 2000 720 0 0 false NewArt/peak_early/01_sky.png repeat=2000 travel=402 mood=FOREST
+X -170.4 -11.37 2000 720 0.04 0.01 false NewArt/peak_early/02_cirrus.png repeat=2000 mirror travel=474
+X -132.8 -9.3 2000 720 0.08 0.02 false NewArt/peak_early/03_clouds.png repeat=2000 mirror travel=550
+X -90.4 -6.97 2000 720 0.14 0.03 false NewArt/peak_early/04_sanctuary.png repeat=2000 mirror travel=662
+X -64 -5.52 2000 720 0.17 0.04 false NewArt/peak_early/05_orrery.png repeat=2000 mirror travel=780
+X -24 -3.32 2000 720 0.22 0.06 false NewArt/peak_early/06_haze.png repeat=2000 mirror travel=854
+X 48 0.64 2000 720 0.31 0.08 false NewArt/peak_early/07_bells.png repeat=2000 mirror travel=1010
+X 160 6.8 2000 720 0.45 0.11 false NewArt/peak_early/08_ruins.png repeat=2000 mirror travel=1190
+X 256 12.08 2000 720 0.57 0.14 false NewArt/peak_early/09_chains.png repeat=2000 mirror travel=1360
+X 296 14.28 1000 720 0.62 0.15 true NewArt/peak_early/embers.png repeat=1000 anim=30,5,50 mirror
+X 424 548 2000 230 0.78 1 true NewArt/peak_early/wind.png repeat=2000 anim=40,2,50
+X 600 163 2000 840 1 1 false NewArt/peak_early/floor.png repeat=2000 crop=800,336 over=terrain
+X SHADE 532 612 176
+Y 696 163 2000 720 1.12 1 false NewArt/peak_early/10_foreground.png repeat=2000
+#   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
+#   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 
-Y -500 -150 2400 1080 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 1900 -150 2400 1080 1.50 1.50 false GREENERY_NEAR_GRASS
-Y 4300 -150 2400 1080 1.50 1.50 false GREENERY_NEAR_GRASS
 
 D 0.35 100 250
 L 900 480 420 255 110 90 0.9 0.3 1

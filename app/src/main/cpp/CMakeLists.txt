@@ -104,15 +104,14 @@ set(MYAPP_SOURCES
 
         level/GroundShapeBuilder.cpp
         level/BlockShapeBuilder.cpp
-        level/ArtKit.cpp
+        level/BackGroundBuilder.cpp
+        level/ForeGroundBuilder.cpp
         level/Decor.cpp
         level/Fruits.cpp
         level/Traps.cpp
         level/Enemies.cpp
         level/Bosses.cpp
         level/Interactables.cpp
-        level/BackGroundBuilder.cpp
-        level/ForeGroundBuilder.cpp
 
         level/LevelLoader/LevelLoader.cpp
 )
