@@ -39,7 +39,7 @@ void drawLayer(SDL_Renderer* renderer, const BackGroundElement& e, LayerTextures
     float texW = 0.0f, texH = 0.0f;
     SDL_GetTextureSize(tex, &texW, &texH);
 
-    SDL_FRect src{0.0f, 0.0f, e.cropW > 0.0f ? e.cropW : texW, e.cropH > 0.0f ? e.cropH : texH};
+    SDL_FRect src{e.cropX, e.cropY, e.cropW > 0.0f ? e.cropW : texW, e.cropH > 0.0f ? e.cropH : texH};
     if (e.frames > 1) {
         const int rows = (e.frames + e.cols - 1) / e.cols;
         const int f = (int)((SDL_GetTicks() / (Uint64)std::max(1, e.frameMs)) % (Uint64)e.frames);

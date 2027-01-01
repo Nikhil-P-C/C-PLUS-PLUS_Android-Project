@@ -14,6 +14,7 @@ struct BackGroundElement {
     std::string file;                    // path inside assets/
     std::string mood;                    // CAVE_LIGHT, CAVE, MEADOWS or FOREST: picks particles and ambience
     std::string boss2File;               // shown instead once the boss reaches phase 2
+    float cropX = 0.0f, cropY = 0.0f;    // crop=w,h[,x,y]
     float cropW = 0.0f, cropH = 0.0f;    // use only this top-left part of the image (0 = all of it)
     float repeat = 0.0f;                 // tile horizontally with this period (0 = draw once)
     int   frames = 1, cols = 1, frameMs = 40;

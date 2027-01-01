@@ -352,6 +352,7 @@ Boss::Boss(float sx, float sy, BossType t) : type(t) {
 //  lifecycle
 // ====================================================================================================
 void BossBuilder::init(const std::vector<Boss>& bosses){
+    m_bossTextures.clear();                     // leaving a level releases every boss page
     // if a fight was in progress (player died / level restarted) the level music has to come back
     if(m_activeIdx >= 0){
         m_restorePending = true;
@@ -830,7 +831,7 @@ void BossBuilder::updateBoss(Boss& b, float dt, const SDL_FRect& player, const S
             if(!brontos) faceToward(b, pcx);
             Camera::getInstance().rumble(0.25f);
             if(brontos) updateBrontos(b, *def, dt, player, wall, now);
-            if(elapsed >= 1500){
+            if(elapsed >= (b.type == BossType::STONE_ANCIENT_SINNER ? 3340u : 1500u)){   // his break from the cross is longer
                 setState(b, BossState::IDLE, now);
                 b.nextAttackTime = now + 700;
             }
@@ -1412,6 +1413,11 @@ void BossBuilder::buildSurfacePath(Boss& b, int target, const SDL_FRect& player,
 }
 
 void BossBuilder::beamOrigin(const Boss& b, float& ox, float& oy) const {
+    if(b.type == BossType::STONE_ANCIENT_SINNER){          // from the mouth of the art
+        ox = b.x + b.w * 0.5f + (b.isFacingRight ? 236.0f : -236.0f);
+        oy = b.y + b.h - 180.0f;
+        return;
+    }
     const bool winged = b.winged;
     ox = winged ? (b.x + b.w * 0.5f) : (b.isFacingRight ? b.x + b.w * 0.85f : b.x + b.w * 0.15f);
     oy = winged ? (b.y + b.h * 0.45f) : (b.y + b.h * 0.2f);
@@ -2627,9 +2633,12 @@ bool BossBuilder::checkAttackOnPlayer(float playerX, float playerY, float player
 void BossBuilder::render(SDL_Renderer* renderer){
     const int camX = (int)std::round(Camera::getInstance().getCamera().x);
     const int camY = (int)std::round(Camera::getInstance().getCamera().y);
-    for(const auto& b : m_bosses) renderBoss(renderer, b, camX, camY);
+    updateBossTextures(renderer);
+    for(size_t i = 0; i < m_bosses.size(); ++i)
+        if(!renderSinner(renderer, m_bosses[i], i, camX, camY)) renderBoss(renderer, m_bosses[i], camX, camY);
     renderAttackPlaceholders(renderer, camX, camY);
     renderExtras(renderer, camX, camY);
+    renderSinnerBeam(renderer, camX, camY);
 }
 
 namespace {
@@ -2935,6 +2944,7 @@ void BossBuilder::renderAttackPlaceholders(SDL_Renderer* r, int camX, int camY) 
         const BossDef* def = getBossDef(b.type);
         if(!def) continue;
         const BossAttackKind kind = def->attacks[b.attack].kind;
+        if(b.type == BossType::STONE_ANCIENT_SINNER && kind == K::BLADE_SLASH) continue;   // his art shows the claw
         const bool telegraph = b.state == BossState::TELEGRAPH;
         if(kind == K::BLADE_SLASH && b.state == BossState::ATTACKING && b.bladePhase == 4 && b.bladeNow.w > 0.0f){
             // the return is harmless: only a faint outline of the blade sliding back

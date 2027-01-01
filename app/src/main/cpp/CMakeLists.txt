@@ -111,6 +111,8 @@ set(MYAPP_SOURCES
         level/Traps.cpp
         level/Enemies.cpp
         level/Bosses.cpp
+        level/BossSinnerArt.cpp
+        level/BossTextureManager.cpp
         level/Interactables.cpp
 
         level/LevelLoader/LevelLoader.cpp

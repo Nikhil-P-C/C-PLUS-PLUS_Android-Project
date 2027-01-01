@@ -49,7 +49,8 @@ X -20.69 7 2041.38 734.9 0.25 0.06 false NewArt/stone/07_vigil.png repeat=2041.3
 X -20.69 7 2041.38 734.9 0.25 0.06 true NewArt/stone/votive_motion.png repeat=2041.38 anim=20,4,50 mirror
 X 59.31 9.8 2041.38 734.9 0.35 0.09 false NewArt/stone/08_stalactites.png repeat=2041.38 mirror
 X 179.31 14 2041.38 734.9 0.5 0.12 false NewArt/stone/09_ossuary.png repeat=2041.38 mirror
-Y 659.31 112 2041.38 734.9 1.1 1 false NewArt/stone/10_foreground.png repeat=2041.38 fade=-8,280
+Y 659.31 -704.00 2041.38 489.93 1.1 1 false NewArt/stone/10_foreground.png repeat=2041.38 crop=800,192
+Y 659.31 601.93 2041.38 244.97 1.1 1 false NewArt/stone/10_foreground.png repeat=2041.38 crop=800,96,0,192
 #   X SET <art folder> = terrain tiles, platforms, relics.   X MOOD <FOREST|MEADOWS|CAVE|CAVE_LIGHT>
 #   options: repeat=px  anim=frames,cols,ms  drift=px/s  bob=px  mirror  over=terrain  fade=camY,distance
 

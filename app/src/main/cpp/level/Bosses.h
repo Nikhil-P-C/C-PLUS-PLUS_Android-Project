@@ -20,6 +20,8 @@
 //   A missing phase-2 file keeps phase 1 playing, a missing phase-1 file keeps the level music playing (no crash).
 //
 #pragma once
+#include <memory>
+#include "level/BossTextureManager.h"
 #include "utils/Parry.h"
 #include <vector>
 #include <string>
@@ -602,6 +604,11 @@ private:
     void renderBoss(SDL_Renderer* r, const Boss& b, int camX, int camY) const;
     // sprite rendering for the bosses that have art (Giant Rat, Merchant / Timeless Angel). false = no art for this boss (or its sheets
     // are missing): renderBoss then draws the placeholder rectangle.
+    // atlas bosses: one texture manager each (level/BossSinnerArt.cpp)
+    std::vector<std::shared_ptr<BossTextureManager>> m_bossTextures;
+    void updateBossTextures(SDL_Renderer* r);
+    bool renderSinner(SDL_Renderer* r, const Boss& b, size_t index, int camX, int camY) const;
+    void renderSinnerBeam(SDL_Renderer* r, int camX, int camY) const;
     bool renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int camY) const;
     void renderAttackPlaceholders(SDL_Renderer* r, int camX, int camY) const;
 
