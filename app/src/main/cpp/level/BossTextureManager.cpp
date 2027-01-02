@@ -58,7 +58,18 @@ void BossTextureManager::update(SDL_Renderer* r, const std::vector<int>& current
     }
 }
 
+SDL_Texture* BossTextureManager::canvas(SDL_Renderer* r, int slot, int w, int h) {
+    SDL_Texture*& t = m_canvases[slot];
+    if (!t) {
+        t = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+        if (t) { SDL_SetTextureScaleMode(t, SDL_SCALEMODE_NEAREST); SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND); }
+    }
+    return t;
+}
+
 void BossTextureManager::clear() {
+    for (auto& p : m_canvases) if (p.second) SDL_DestroyTexture(p.second);
+    m_canvases.clear();
     if (m_pendingIndex >= 0) { if (SDL_Surface* s = m_pending.get()) SDL_DestroySurface(s); m_pendingIndex = -1; }
     for (auto& p : m_textures) if (p.second) SDL_DestroyTexture(p.second);
     m_textures.clear();

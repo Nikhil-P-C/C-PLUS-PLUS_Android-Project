@@ -77,7 +77,9 @@ void BossBuilder::updateBossTextures(SDL_Renderer* r) {
     m_bossTextures.resize(m_bosses.size());
     for (size_t i = 0; i < m_bosses.size(); ++i) {
         const Boss& b = m_bosses[i];
-        if (b.type != BossType::STONE_ANCIENT_SINNER) continue;        // the only boss with atlas art so far
+        if (b.type == BossType::SHAFT_BRONTOS) { updateBrontosTextures(r, i); continue; }
+        if (b.type == BossType::PLAINS_ANKYLOSAUR) { updateAnkylosaurTextures(r, i); continue; }
+        if (b.type != BossType::STONE_ANCIENT_SINNER) continue;        // other bosses have no atlas art yet
         if (!m_bossTextures[i]) {
             std::vector<std::string> files;
             for (const auto& page : AncientSinner::pages) files.emplace_back(page.file);
@@ -101,7 +103,10 @@ void BossBuilder::updateBossTextures(SDL_Renderer* r) {
 }
 
 bool BossBuilder::renderSinner(SDL_Renderer* r, const Boss& b, size_t index, int camX, int camY) const {
-    if (b.type != BossType::STONE_ANCIENT_SINNER || index >= m_bossTextures.size() || !m_bossTextures[index]) return false;
+    if (index >= m_bossTextures.size() || !m_bossTextures[index]) return false;
+    if (b.type == BossType::SHAFT_BRONTOS) return renderBrontos(r, b, index, camX, camY);
+    if (b.type == BossType::PLAINS_ANKYLOSAUR) return renderAnkylosaur(r, b, index, camX, camY);
+    if (b.type != BossType::STONE_ANCIENT_SINNER) return false;
     BossTextureManager& tex = *m_bossTextures[index];
     const BossDef* def = getBossDef(b.type);
     const unsigned int now = FrameClock::now();

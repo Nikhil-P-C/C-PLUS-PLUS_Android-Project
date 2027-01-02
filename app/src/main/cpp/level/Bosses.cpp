@@ -2639,6 +2639,8 @@ void BossBuilder::render(SDL_Renderer* renderer){
     renderAttackPlaceholders(renderer, camX, camY);
     renderExtras(renderer, camX, camY);
     renderSinnerBeam(renderer, camX, camY);
+    renderAnkylosaurWaves(renderer, camX, camY);
+    renderBrontosWaves(renderer, camX, camY);
 }
 
 namespace {
@@ -2859,20 +2861,23 @@ void BossBuilder::renderBoss(SDL_Renderer* r, const Boss& b, int camX, int camY)
 
     // ---- Brontos: body, necks, heads ----
     if(def->behavior == BossBehavior::BRONTOS){
+        const bool hasArt = !m_bossTextures.empty();
         // no body is drawn: it is background art. Each head hangs from its own neck root.
         for(const auto& p : b.parts){
             const bool flash = now < p.hurtFlashEnd;
             const bool dead = p.state == 5;
-            fillQuad(r, p.anchorX - camX, p.anchorY - camY, p.rect.x + p.rect.w * 0.5f - camX, p.rect.y + p.rect.h * 0.5f - camY, 46.0f,
-                     SDL_FColor{ cr / 255.0f * 0.7f, cg / 255.0f * 0.7f, cb / 255.0f * 0.7f, dead ? 0.35f : 0.9f });   // neck
             SDL_FRect head{ p.rect.x - camX, p.rect.y - camY, p.rect.w, p.rect.h };
-            if(dead)       SDL_SetRenderDrawColor(r, 90, 90, 90, 130);
-            else if(flash) SDL_SetRenderDrawColor(r, 255, 130, 130, 255);
-            else if(p.state == 3) SDL_SetRenderDrawColor(r, (Uint8)std::min(255, cr + 60), (Uint8)std::min(255, cg + 60), (Uint8)std::min(255, cb + 60), 245);
-            else           SDL_SetRenderDrawColor(r, cr, cg, cb, 245);
-            SDL_RenderFillRect(r, &head);
-            SDL_SetRenderDrawColor(r, b.phase != BossPhase::PHASE_1 && !dead ? 255 : 255, b.phase != BossPhase::PHASE_1 && !dead ? 40 : 255, b.phase != BossPhase::PHASE_1 && !dead ? 40 : 255, 255);
-            SDL_RenderRect(r, &head);
+            if(!hasArt){                                          // placeholder, only without atlas art
+                fillQuad(r, p.anchorX - camX, p.anchorY - camY, p.rect.x + p.rect.w * 0.5f - camX, p.rect.y + p.rect.h * 0.5f - camY, 46.0f,
+                         SDL_FColor{ cr / 255.0f * 0.7f, cg / 255.0f * 0.7f, cb / 255.0f * 0.7f, dead ? 0.35f : 0.9f });   // neck
+                if(dead)       SDL_SetRenderDrawColor(r, 90, 90, 90, 130);
+                else if(flash) SDL_SetRenderDrawColor(r, 255, 130, 130, 255);
+                else if(p.state == 3) SDL_SetRenderDrawColor(r, (Uint8)std::min(255, cr + 60), (Uint8)std::min(255, cg + 60), (Uint8)std::min(255, cb + 60), 245);
+                else           SDL_SetRenderDrawColor(r, cr, cg, cb, 245);
+                SDL_RenderFillRect(r, &head);
+                SDL_SetRenderDrawColor(r, b.phase != BossPhase::PHASE_1 && !dead ? 255 : 255, b.phase != BossPhase::PHASE_1 && !dead ? 40 : 255, b.phase != BossPhase::PHASE_1 && !dead ? 40 : 255, 255);
+                SDL_RenderRect(r, &head);
+            }
             if(!dead){                                                                         // head hp pip bar
                 SDL_FRect back{ head.x, head.y - 12.0f, head.w, 6.0f };
                 SDL_SetRenderDrawColor(r, 0, 0, 0, 180); SDL_RenderFillRect(r, &back);

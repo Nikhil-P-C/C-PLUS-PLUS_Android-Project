@@ -279,7 +279,7 @@ void LevelLoader::parseLayer(std::istringstream& ss, bool foreground){
         for(char& c : value) if(c == ',') c = ' ';
         std::istringstream v(value);
         if(key == "repeat") v >> e.repeat;
-        else if(key == "crop") v >> e.cropW >> e.cropH;
+        else if(key == "crop") v >> e.cropW >> e.cropH >> e.cropX >> e.cropY;
         else if(key == "anim") v >> e.frames >> e.cols >> e.frameMs;
         else if(key == "drift") v >> e.drift;
         else if(key == "bob") v >> e.bob;

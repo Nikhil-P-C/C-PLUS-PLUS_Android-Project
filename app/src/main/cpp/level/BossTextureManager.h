@@ -20,8 +20,11 @@ public:
     // Call once a frame. Releases everything that is in neither list, then loads what is missing.
     void update(SDL_Renderer* r, const std::vector<int>& current, const std::vector<int>& upcoming);
     SDL_Texture* page(SDL_Renderer* r, int index);     // loads on the spot if it was not preloaded
+    // a texture the boss repaints itself (procedural parts); freed together with the pages
+    SDL_Texture* canvas(SDL_Renderer* r, int slot, int w, int h);
     void clear();
 private:
+    std::map<int, SDL_Texture*> m_canvases;
     void finishPending(SDL_Renderer* r);
     void upload(SDL_Renderer* r, int index, SDL_Surface* surface);
     std::vector<std::string> m_files;

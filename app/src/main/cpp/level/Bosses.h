@@ -609,6 +609,12 @@ private:
     void updateBossTextures(SDL_Renderer* r);
     bool renderSinner(SDL_Renderer* r, const Boss& b, size_t index, int camX, int camY) const;
     void renderSinnerBeam(SDL_Renderer* r, int camX, int camY) const;
+    void updateAnkylosaurTextures(SDL_Renderer* r, size_t index);               // level/BossAnkylosaurArt.cpp
+    bool renderAnkylosaur(SDL_Renderer* r, const Boss& b, size_t index, int camX, int camY) const;
+    void renderAnkylosaurWaves(SDL_Renderer* r, int camX, int camY) const;
+    void updateBrontosTextures(SDL_Renderer* r, size_t index);                  // level/BossBrontosArt.cpp
+    bool renderBrontos(SDL_Renderer* r, const Boss& b, size_t index, int camX, int camY) const;
+    void renderBrontosWaves(SDL_Renderer* r, int camX, int camY) const;
     bool renderBossArt(SDL_Renderer* r, const Boss& b, int camX, int camY) const;
     void renderAttackPlaceholders(SDL_Renderer* r, int camX, int camY) const;
 

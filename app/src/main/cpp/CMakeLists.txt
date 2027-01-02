@@ -112,6 +112,9 @@ set(MYAPP_SOURCES
         level/Enemies.cpp
         level/Bosses.cpp
         level/BossSinnerArt.cpp
+        level/BossAnkylosaurArt.cpp
+        level/BossBrontosArt.cpp
+        level/BrontosNeck.cpp
         level/BossTextureManager.cpp
         level/Interactables.cpp
 
